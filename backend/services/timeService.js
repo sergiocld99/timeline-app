@@ -1,3 +1,5 @@
+const MINUTES_PER_DAY = 24 * 60;
+
 const normalizeHour = (hour) => {
   return hour.toString().padStart(2, '0');
 }
@@ -14,6 +16,25 @@ const calculateHalfTime = (startTime, duration) => {
 const extractHourAndMinutes = (time) => {
   const [hour, minutes] = time.toISOString().split('T')[1].split(':');
   return { hour: parseInt(hour), minutes: parseInt(minutes) };
+}
+
+const toMinutesSinceMidnight = ({ hour, minutes }) => hour * 60 + minutes;
+
+/**
+ * Wall-clock window of a travel, in minutes since midnight. Timestamps carry
+ * Argentina clock digits baked into ISO strings, so UTC ISO digits are read
+ * directly (see CLAUDE.md). The day is deliberately ignored so clients can
+ * compare the window against the current time without re-deriving it.
+ */
+export const getTimeWindow = (startTime, endTime) => {
+  const startMinutes = toMinutesSinceMidnight(extractHourAndMinutes(startTime));
+  const endMinutes = toMinutesSinceMidnight(extractHourAndMinutes(endTime));
+  const wrapsMidnight = endMinutes < startMinutes;
+  const spanMinutes = wrapsMidnight
+    ? MINUTES_PER_DAY - startMinutes + endMinutes
+    : endMinutes - startMinutes;
+
+  return { startMinutes, endMinutes, spanMinutes, wrapsMidnight };
 }
 
 const calculateHourParts = (normalizedStart, normalizedEnd) => {

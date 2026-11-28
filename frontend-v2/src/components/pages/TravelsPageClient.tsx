@@ -4,7 +4,7 @@ import type { StatsView } from "@/types/stats";
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import PresentialWorkAlert from "@/components/widgets/PresentialWorkAlert";
 import TravelBarStats from "@/components/charts/TravelBarStats";
@@ -14,11 +14,13 @@ import TravelStatsSummary from "@/components/charts/TravelStatsSummary";
 import TravelTable from "@/components/tables/TravelTable";
 import useTravelFilter from "@/hooks/useTravelFilter";
 import useTravels from "@/hooks/useTravels";
+import { getCurrentTimeMinutes, getCurrentTimePositions } from "@/utils/travelCurrentTime";
 
 import AnimateTimelineBtn from "../buttons/AnimateTimelineBtn";
 import BarViewBtn from "../buttons/BarViewBtn";
 import CalendarViewBtn from "../buttons/CalendarViewBtn";
 import CircularViewBtn from "../buttons/CircularViewBtn";
+import CurrentTimeBtn from "../buttons/CurrentTimeBtn";
 import LineViewBtn from "../buttons/LineViewBtn";
 import TravelLineStats from "../charts/TravelLineStats";
 
@@ -43,7 +45,25 @@ const TravelsPageClient = () => {
 
   const [statsView, setStatsView] = useState<StatsView>("bar");
   const [showAnimatedTimeline, setShowAnimatedTimeline] = useState(false);
-  const { filteredTravels, appliedFilter, onFilter } = useTravelFilter(travels);
+  const { filteredTravels, appliedFilter, onFilter, currentTimeMinutes } = useTravelFilter(travels);
+
+  const currentTimePositions = useMemo(
+    () => currentTimeMinutes === null ? undefined : getCurrentTimePositions(filteredTravels, currentTimeMinutes),
+    [currentTimeMinutes, filteredTravels]
+  );
+
+  const handleAnimateClick = () => {
+    setShowAnimatedTimeline((prev) => !prev);
+  };
+
+  const handleCurrentTimeClick = () => {
+    setShowAnimatedTimeline(false);
+    if (currentTimeMinutes === null) {
+      onFilter({ type: "currentTime", value: getCurrentTimeMinutes() });
+      return;
+    }
+    onFilter();
+  };
 
   return (
     <main className="mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
@@ -53,14 +73,21 @@ const TravelsPageClient = () => {
           <TravelStatsSummary travels={filteredTravels} initialStats={stats} />
         </div>
         <div className="hidden lg:flex gap-8">
-          <TravelMap travels={filteredTravels} isFiltered={!!appliedFilter} stats={stats} isAnimating={showAnimatedTimeline} />
+          <TravelMap
+            travels={filteredTravels}
+            isFiltered={!!appliedFilter}
+            stats={stats}
+            isAnimating={showAnimatedTimeline}
+            currentTimePositions={currentTimePositions}
+          />
           <div className="w-8/10 relative">
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
               <BarViewBtn handleClick={() => setStatsView("bar")} isActive={statsView === "bar"} />
               <CircularViewBtn handleClick={() => setStatsView("circular")} isActive={statsView === "circular"} />
               <LineViewBtn handleClick={() => setStatsView("line")} isActive={statsView === "line"} />
               <CalendarViewBtn handleClick={() => setStatsView("calendar")} isActive={statsView === "calendar"} />
-              <AnimateTimelineBtn handleClick={() => setShowAnimatedTimeline((prev) => !prev)} isActive={showAnimatedTimeline} />
+              <AnimateTimelineBtn handleClick={handleAnimateClick} isActive={showAnimatedTimeline} />
+              <CurrentTimeBtn handleClick={handleCurrentTimeClick} isActive={currentTimeMinutes !== null} />
             </div>
             {statsView === "bar" && <TravelBarStats travels={filteredTravels} onFilter={onFilter} cardClassName="w-full" options={{
               backendHome: stats?.home,

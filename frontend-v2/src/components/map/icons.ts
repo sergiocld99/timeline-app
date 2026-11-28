@@ -69,3 +69,4 @@ const createPulsingIcon = (color: string) => L.divIcon({
 
 export const pulsingIcon = createPulsingIcon("#3b82f6")
 export const pulsingGreenIcon = createPulsingIcon("#22c55e")
+export const currentTimeIcon = createPulsingIcon("#f97316")

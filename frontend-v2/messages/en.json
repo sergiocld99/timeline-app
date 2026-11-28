@@ -97,6 +97,7 @@
   },
   "TravelMap": {
     "noLocations": "No travel locations to display",
+    "noTravelsAtCurrentTime": "No travels in progress at this time",
     "kmFromCenter": "{distance} km from center"
   },
   "Charts": {
