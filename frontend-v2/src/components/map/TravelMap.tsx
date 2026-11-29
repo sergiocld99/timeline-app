@@ -47,7 +47,7 @@ const TravelMap = ({ travels, isFiltered, stats, isAnimating, currentTimePositio
 
   return (
     <div className="w-2/10 h-87 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 relative z-0">
-      {(isAnimating || !!currentTimePositions) && <style>{`@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.7; } }`}</style>}
+      {isAnimating && <style>{`@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.7; } }`}</style>}
 
       <MapContainer
         center={mapCenter}

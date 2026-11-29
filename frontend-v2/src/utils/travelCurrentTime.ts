@@ -13,9 +13,17 @@ const minutesOfDay = (date: Date) => date.getUTCHours() * 60 + date.getUTCMinute
 // wall-clock window itself comes from the backend (`timeWindow`).
 export const getCurrentTimeMinutes = () => minutesOfDay(getArgentineCurrentTime());
 
+// Includes seconds so markers can move smoothly between minute boundaries.
+// The backend window is minute-based, but the elapsed fraction can be fractional.
+export const getCurrentTimeFractionalMinutes = () => {
+  const now = getArgentineCurrentTime();
+  return minutesOfDay(now) + now.getUTCSeconds() / 60 + now.getUTCMilliseconds() / 60000;
+};
+
 export const formatMinutesOfDay = (minutes: number) => {
-  const hours = Math.floor(minutes / 60);
-  return `${String(hours).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  const wholeMinutes = Math.floor(minutes);
+  const hours = Math.floor(wholeMinutes / 60);
+  return `${String(hours).padStart(2, "0")}:${String(wholeMinutes % 60).padStart(2, "0")}`;
 };
 
 // Minutes from the travel start to `nowMinutes`. Negative means the travel

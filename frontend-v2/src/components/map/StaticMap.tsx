@@ -33,7 +33,7 @@ const StaticMap = ({ travels, stats, isFiltered }: Props) => {
       )}
       {!isFiltered && renderSingleMarker(averageLatitude, averageLongitude)}
       {records?.maxDistance && <RecordCircle record={records.maxDistance} />}
-      {renderLocationMarkers(uniqueLocations, t, records?.maxDistance || undefined)}
+      {!isFiltered && renderLocationMarkers(uniqueLocations, t, records?.maxDistance || undefined)}
     </>
   )
 }

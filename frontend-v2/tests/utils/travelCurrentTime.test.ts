@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { calculateDistance } from "@/utils/numbers";
 import {
+  formatMinutesOfDay,
+  getCurrentTimeFractionalMinutes,
   getCurrentTimeMinutes,
   getCurrentTimePositions,
   getTravelPositionAt,
@@ -123,5 +125,20 @@ describe("getCurrentTimeMinutes", () => {
     vi.setSystemTime(new Date("2026-03-02T14:30:00.000Z"));
 
     expect(getCurrentTimeMinutes()).toBe(11 * 60 + 30);
+  });
+});
+
+describe("getCurrentTimeFractionalMinutes", () => {
+  it("includes seconds for smooth interpolation", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-02T14:30:45.000Z"));
+
+    expect(getCurrentTimeFractionalMinutes()).toBe(11 * 60 + 30.75);
+  });
+});
+
+describe("formatMinutesOfDay", () => {
+  it("floors fractional minutes for the HH:MM chip", () => {
+    expect(formatMinutesOfDay(11 * 60 + 30.75)).toBe("11:30");
   });
 });

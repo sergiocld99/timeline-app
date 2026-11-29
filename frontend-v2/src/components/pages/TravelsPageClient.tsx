@@ -4,7 +4,7 @@ import type { StatsView } from "@/types/stats";
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import PresentialWorkAlert from "@/components/widgets/PresentialWorkAlert";
 import TravelBarStats from "@/components/charts/TravelBarStats";
@@ -12,9 +12,10 @@ import TravelCalendarStats from "@/components/charts/TravelCalendarStats";
 import TravelPieStats from "@/components/charts/TravelPieStats";
 import TravelStatsSummary from "@/components/charts/TravelStatsSummary";
 import TravelTable from "@/components/tables/TravelTable";
+import useCurrentTimeTicker from "@/hooks/useCurrentTimeTicker";
 import useTravelFilter from "@/hooks/useTravelFilter";
 import useTravels from "@/hooks/useTravels";
-import { getCurrentTimeMinutes, getCurrentTimePositions } from "@/utils/travelCurrentTime";
+import { getCurrentTimeFractionalMinutes, getCurrentTimePositions } from "@/utils/travelCurrentTime";
 
 import AnimateTimelineBtn from "../buttons/AnimateTimelineBtn";
 import BarViewBtn from "../buttons/BarViewBtn";
@@ -46,11 +47,22 @@ const TravelsPageClient = () => {
   const [statsView, setStatsView] = useState<StatsView>("bar");
   const [showAnimatedTimeline, setShowAnimatedTimeline] = useState(false);
   const { filteredTravels, appliedFilter, onFilter, currentTimeMinutes } = useTravelFilter(travels);
+  const liveMinutes = useCurrentTimeTicker(currentTimeMinutes !== null);
 
+  const positionMinutes = liveMinutes ?? currentTimeMinutes;
   const currentTimePositions = useMemo(
-    () => currentTimeMinutes === null ? undefined : getCurrentTimePositions(filteredTravels, currentTimeMinutes),
-    [currentTimeMinutes, filteredTravels]
+    () => positionMinutes === null ? undefined : getCurrentTimePositions(filteredTravels, positionMinutes),
+    [filteredTravels, positionMinutes]
   );
+
+  useEffect(() => {
+    if (currentTimeMinutes === null || liveMinutes === null) return;
+
+    const currentMinute = Math.floor(liveMinutes);
+    if (currentMinute !== Math.floor(currentTimeMinutes)) {
+      onFilter({ type: "currentTime", value: currentMinute });
+    }
+  }, [currentTimeMinutes, liveMinutes, onFilter]);
 
   const handleAnimateClick = () => {
     setShowAnimatedTimeline((prev) => !prev);
@@ -59,7 +71,7 @@ const TravelsPageClient = () => {
   const handleCurrentTimeClick = () => {
     setShowAnimatedTimeline(false);
     if (currentTimeMinutes === null) {
-      onFilter({ type: "currentTime", value: getCurrentTimeMinutes() });
+      onFilter({ type: "currentTime", value: getCurrentTimeFractionalMinutes() });
       return;
     }
     onFilter();
