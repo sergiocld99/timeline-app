@@ -6,6 +6,10 @@ import { getTravelLegs } from "@/utils/travelWaypoints";
 
 const MINUTES_PER_DAY = 24 * 60;
 
+// `endMinutes` names a minute bucket, not an instant: a 22:54 end stays active
+// until 22:54:59.999 and drops at 22:55:00.
+const END_MINUTE_GRACE = 1;
+
 const minutesOfDay = (date: Date) => date.getUTCHours() * 60 + date.getUTCMinutes();
 
 // Travel timestamps carry Argentina wall-clock digits baked into ISO strings,
@@ -26,26 +30,24 @@ export const formatMinutesOfDay = (minutes: number) => {
   return `${String(hours).padStart(2, "0")}:${String(wholeMinutes % 60).padStart(2, "0")}`;
 };
 
-// Minutes from the travel start to `nowMinutes`. Negative means the travel
-// has not started yet; a value above `spanMinutes` means it has finished.
+// Daytime offsets clamp to the right endpoint; overnight windows use the
+// occurrence inside the grace-extended window (falling back to the next day)
+// so the final minute after midnight is not treated as pre-start.
 const getMinutesOffset = (travel: Travel, nowMinutes: number) => {
-  const { startMinutes, endMinutes, wrapsMidnight } = travel.timeWindow;
+  const { startMinutes, spanMinutes, wrapsMidnight } = travel.timeWindow;
+  const todayOffset = nowMinutes - startMinutes;
 
-  if (wrapsMidnight && nowMinutes > endMinutes && nowMinutes < startMinutes) {
-    return nowMinutes - startMinutes;
-  }
-  if (wrapsMidnight && nowMinutes < startMinutes) {
-    return nowMinutes + MINUTES_PER_DAY - startMinutes;
-  }
-  return nowMinutes - startMinutes;
+  if (!wrapsMidnight) return todayOffset;
+  if (todayOffset >= 0 && todayOffset < spanMinutes + END_MINUTE_GRACE) return todayOffset;
+
+  return nowMinutes + MINUTES_PER_DAY - startMinutes;
 };
 
 export const isTravelActiveAt = (travel: Travel, nowMinutes: number) => {
-  const { startMinutes, spanMinutes } = travel.timeWindow;
-  if (spanMinutes === 0) return nowMinutes === startMinutes;
-
+  const { spanMinutes } = travel.timeWindow;
   const offset = getMinutesOffset(travel, nowMinutes);
-  return offset >= 0 && offset <= spanMinutes;
+
+  return offset >= 0 && offset < spanMinutes + END_MINUTE_GRACE;
 };
 
 const interpolateAlongRoute = (travel: Travel, fraction: number): Center => {

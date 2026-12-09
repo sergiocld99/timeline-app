@@ -46,28 +46,32 @@ afterEach(() => vi.useRealTimers());
 describe("isTravelActiveAt", () => {
   const travel = makeTravel("1", makeWindow(11 * 60, 60));
 
-  it("uses minute precision and includes both boundaries", () => {
+  it("keeps the arrow through the whole end minute", () => {
     expect(isTravelActiveAt(travel, 11 * 60 + 25)).toBe(true);
     expect(isTravelActiveAt(travel, 11 * 60)).toBe(true);
     expect(isTravelActiveAt(travel, 12 * 60)).toBe(true);
-    expect(isTravelActiveAt(travel, 11 * 60 - 1)).toBe(false);
+    expect(isTravelActiveAt(travel, 12 * 60 + 59 / 60)).toBe(true);
+    expect(isTravelActiveAt(travel, 11 * 60 - 1 / 60)).toBe(false);
     expect(isTravelActiveAt(travel, 12 * 60 + 1)).toBe(false);
   });
 
-  it("handles windows that cross midnight", () => {
+  it("handles windows that cross midnight, including the final minute after midnight", () => {
     const overnight = makeTravel("2", makeWindow(22 * 60, 240, true));
 
     expect(isTravelActiveAt(overnight, 23 * 60 + 30)).toBe(true);
     expect(isTravelActiveAt(overnight, 1 * 60)).toBe(true);
     expect(isTravelActiveAt(overnight, 21 * 60 + 59)).toBe(false);
+    expect(isTravelActiveAt(overnight, 2 * 60)).toBe(true);
+    expect(isTravelActiveAt(overnight, 2 * 60 + 59 / 60)).toBe(true);
     expect(isTravelActiveAt(overnight, 2 * 60 + 1)).toBe(false);
     expect(isTravelActiveAt(overnight, 12 * 60)).toBe(false);
   });
 
-  it("matches only the exact minute when start and end are the same", () => {
+  it("matches the whole minute when start and end are the same", () => {
     const instant = makeTravel("3", makeWindow(11 * 60 + 25, 0));
 
     expect(isTravelActiveAt(instant, 11 * 60 + 25)).toBe(true);
+    expect(isTravelActiveAt(instant, 11 * 60 + 25 + 59 / 60)).toBe(true);
     expect(isTravelActiveAt(instant, 11 * 60 + 24)).toBe(false);
     expect(isTravelActiveAt(instant, 11 * 60 + 26)).toBe(false);
   });
@@ -85,6 +89,12 @@ describe("getTravelPositionAt", () => {
   it("clamps the fraction outside the travel window", () => {
     expect(getTravelPositionAt(travel, 9 * 60)).toEqual([0, 0]);
     expect(getTravelPositionAt(travel, 13 * 60)).toEqual([10, 20]);
+  });
+
+  it("holds the arrow at the destination during the end minute", () => {
+    expect(getTravelPositionAt(travel, 12 * 60)).toEqual([10, 20]);
+    expect(getTravelPositionAt(travel, 12 * 60 + 59 / 60)).toEqual([10, 20]);
+    expect(getTravelPositionAt(travel, 12 * 60 + 1)).toEqual([10, 20]);
   });
 
   it("interpolates across a midnight boundary", () => {
@@ -115,6 +125,14 @@ describe("getCurrentTimePositions", () => {
 
     expect(getCurrentTimePositions(travels, 11 * 60 + 30)).toEqual([
       { travel: travels[1], position: [5, 10] },
+    ]);
+  });
+
+  it("keeps a travel whose end minute is still in progress", () => {
+    const ending = makeTravel("ending", makeWindow(11 * 60, 60), [0, 0], [10, 20]);
+
+    expect(getCurrentTimePositions([ending], 12 * 60 + 30 / 60)).toEqual([
+      { travel: ending, position: [10, 20] },
     ]);
   });
 });
