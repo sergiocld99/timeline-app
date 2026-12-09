@@ -20,12 +20,7 @@ const extractHourAndMinutes = (time) => {
 
 const toMinutesSinceMidnight = ({ hour, minutes }) => hour * 60 + minutes;
 
-/**
- * Wall-clock window of a travel, in minutes since midnight. Timestamps carry
- * Argentina clock digits baked into ISO strings, so UTC ISO digits are read
- * directly (see CLAUDE.md). The day is deliberately ignored so clients can
- * compare the window against the current time without re-deriving it.
- */
+/** Wall-clock window in minutes; day ignored, baked Argentina digits read via UTC ISO getters. */
 export const getTimeWindow = (startTime, endTime) => {
   const startMinutes = toMinutesSinceMidnight(extractHourAndMinutes(startTime));
   const endMinutes = toMinutesSinceMidnight(extractHourAndMinutes(endTime));
