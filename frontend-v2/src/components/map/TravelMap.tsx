@@ -65,7 +65,12 @@ const TravelMap = ({ travels, isFiltered, stats, isAnimating, currentTimePositio
         ) : (
           <>
             <ChangeMapView center={mapCenter} zoom={zoom} />
-            <StaticMap travels={travels} stats={currentTimePositions ? undefined : stats} isFiltered={isFiltered || !!currentTimePositions} />
+            <StaticMap
+              travels={travels}
+              stats={currentTimePositions ? undefined : stats}
+              isFiltered={isFiltered || !!currentTimePositions}
+              hideLocations={!!currentTimePositions}
+            />
             {currentTimePositions && <CurrentTimeMarkers positions={currentTimePositions} />}
           </>
         )}

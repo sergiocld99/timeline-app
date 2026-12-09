@@ -15,9 +15,10 @@ type Props = {
   travels: Travel[]
   stats?: TravelStats
   isFiltered?: boolean
+  hideLocations?: boolean
 }
 
-const StaticMap = ({ travels, stats, isFiltered }: Props) => {
+const StaticMap = ({ travels, stats, isFiltered, hideLocations }: Props) => {
   const t = useTranslations("TravelMap");
 
   const { averageLatitude, averageLongitude, averageDistance, records } = stats || {}
@@ -33,7 +34,7 @@ const StaticMap = ({ travels, stats, isFiltered }: Props) => {
       )}
       {!isFiltered && renderSingleMarker(averageLatitude, averageLongitude)}
       {records?.maxDistance && <RecordCircle record={records.maxDistance} />}
-      {!isFiltered && renderLocationMarkers(uniqueLocations, t, records?.maxDistance || undefined)}
+      {!hideLocations && renderLocationMarkers(uniqueLocations, t, records?.maxDistance || undefined)}
     </>
   )
 }
