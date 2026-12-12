@@ -2,13 +2,14 @@
 
 import "leaflet/dist/leaflet.css";
 
-import type { TravelMapPosition } from "@/types/map";
 import type { Travel, TravelStats } from "@/types/travel";
 
 import L from "leaflet";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
+
+import useCurrentTimePositions from "@/hooks/useCurrentTimePositions";
 
 import { defaultMarker } from "./icons";
 import { useViewPoint } from "./useViewPoint";
@@ -22,11 +23,12 @@ type Props = {
   isFiltered?: boolean;
   stats?: TravelStats;
   isAnimating?: boolean;
-  currentTimePositions?: TravelMapPosition[];
+  currentTimeMinutes?: number | null;
 };
 
-const TravelMap = ({ travels, isFiltered, stats, isAnimating, currentTimePositions }: Props) => {
+const TravelMap = ({ travels, isFiltered, stats, isAnimating, currentTimeMinutes = null }: Props) => {
   const t = useTranslations("TravelMap");
+  const currentTimePositions = useCurrentTimePositions(travels, currentTimeMinutes);
 
   const { count = 0 } = stats || {}
   const { zoom, mapCenter } = useViewPoint({ travels, count, isFiltered })

@@ -12,7 +12,7 @@ import TravelCalendarStats from "@/components/charts/TravelCalendarStats";
 import TravelPieStats from "@/components/charts/TravelPieStats";
 import TravelStatsSummary from "@/components/charts/TravelStatsSummary";
 import TravelTable from "@/components/tables/TravelTable";
-import useLiveCurrentTimeFilter from "@/hooks/useLiveCurrentTimeFilter";
+import useCurrentTimeFilterSync from "@/hooks/useCurrentTimeFilterSync";
 import useTravelFilter from "@/hooks/useTravelFilter";
 import useTravels from "@/hooks/useTravels";
 import { getCurrentTimeFractionalMinutes } from "@/utils/travelCurrentTime";
@@ -47,11 +47,7 @@ const TravelsPageClient = () => {
   const [statsView, setStatsView] = useState<StatsView>("bar");
   const [showAnimatedTimeline, setShowAnimatedTimeline] = useState(false);
   const { filteredTravels, appliedFilter, onFilter, currentTimeMinutes } = useTravelFilter(travels);
-  const { currentTimePositions } = useLiveCurrentTimeFilter({
-    currentTimeMinutes,
-    filteredTravels,
-    onFilter,
-  });
+  useCurrentTimeFilterSync(currentTimeMinutes, onFilter);
 
   const handleAnimateClick = () => {
     setShowAnimatedTimeline((prev) => !prev);
@@ -79,7 +75,7 @@ const TravelsPageClient = () => {
             isFiltered={!!appliedFilter}
             stats={stats}
             isAnimating={showAnimatedTimeline}
-            currentTimePositions={currentTimePositions}
+            currentTimeMinutes={currentTimeMinutes}
           />
           <div className="w-8/10 relative">
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
