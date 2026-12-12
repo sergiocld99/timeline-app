@@ -97,6 +97,7 @@
   },
   "TravelMap": {
     "noLocations": "No travel locations to display",
+    "noTravelsAtCurrentTime": "No travels in progress at this time",
     "kmFromCenter": "{distance} km from center"
   },
   "Charts": {
@@ -153,6 +154,7 @@
     "previousWeek": "Previous week",
     "nextMonth": "Next month",
     "previousMonth": "Previous month",
+    "showTravelsAtCurrentTime": "Show travels at current time",
     "viewDetails": "View Details",
     "goBack": "Go back",
     "copyCoordinates": "Copy coordinates",

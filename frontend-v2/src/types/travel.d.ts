@@ -4,6 +4,13 @@ import type { Weighted } from "./commons"
 import type { Cross } from "./cross"
 import type { Location } from "./location"
 
+export type TimeWindow = {
+  startMinutes: number
+  endMinutes: number
+  spanMinutes: number
+  wrapsMidnight: boolean
+}
+
 export type Travel = Weighted & {
   _id: string
   startTime: string
@@ -25,6 +32,7 @@ export type Travel = Weighted & {
     firstHalf: HourPart[],
     secondHalf: HourPart[],
   }
+  timeWindow: TimeWindow
 }
 
 export type TravelWithFarthestPoint = Travel & {

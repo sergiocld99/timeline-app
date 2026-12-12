@@ -1,3 +1,5 @@
+import type { Travel } from "./travel";
+
 export type MapLocationType = 'travel' | 'nearby' | 'visited-nearby'
 
 export type MapLocation = {
@@ -21,4 +23,15 @@ export type GravityCenter = {
 export type MapConfig = {
   center: Center;
   zoom: number;
+}
+
+export type TravelMapPosition = {
+  travel: Travel;
+  position: Center;
+}
+
+export type TravelLeg = {
+  from: Center;
+  to: Center;
+  length: number;
 }
