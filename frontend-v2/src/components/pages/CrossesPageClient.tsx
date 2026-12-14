@@ -51,12 +51,15 @@ const CrossesPageClient = () => {
 
   const onAddCrosses = async (travelId: string) => {
     const currentTravelCrosses = travels.find(t => t._id === travelId)?.crosses ?? [];
-    const crosses = [...currentTravelCrosses, ...editCrosses];
+    const currentIds = new Set(currentTravelCrosses.map(c => c._id));
+    const newCrosses = editCrosses.filter(c => !currentIds.has(c._id));
 
-    if (currentTravelCrosses.length === crosses.length) {
+    if (newCrosses.length === 0) {
       toast.info(t("messages.noAdditionNeeded"));
       return;
     }
+
+    const crosses = [...currentTravelCrosses, ...newCrosses];
 
     updateTravel(travelId, { crosses })
       .then(tRes => {
