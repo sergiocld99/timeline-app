@@ -10,26 +10,8 @@ import { useTranslations } from "next-intl";
 
 import { Card, CardContent } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { getTransportModeColor } from '@/utils/transportModeColor';
 import { calculateStatsByMode } from '@/utils/travelStats';
-
-const getRecommendedChartIndex = (modeOfTransport: string) => {
-  switch (modeOfTransport) {
-    case 'ferry':
-    case 'subway':
-    case 'train':
-      return 1
-    case 'walking':
-      return 2
-    case 'bus':
-      return 3
-    case 'mixed':
-      return 6
-    case 'car':
-      return 5
-    default:
-      return 4
-  }
-}
 
 const getLabel = (total: number | string, label: string) => {
   return (
@@ -121,7 +103,7 @@ const TravelPieStats = ({ travels, onFilter }: Props) => {
   const chartData: StatByModeChartData[] = stats.map((stat) => ({
     ...stat,
     averageSpeed: Number((60 * stat.totalKm / stat.totalMinutes).toFixed(1)),
-    fill: `var(--chart-${getRecommendedChartIndex(stat.modeOfTransport)})`
+    fill: getTransportModeColor(stat.modeOfTransport)
   }))
 
   const totalKm = Math.round(stats.reduce((acc, stat) => acc + stat.totalKm, 0))

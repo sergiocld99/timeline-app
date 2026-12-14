@@ -9,10 +9,13 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
 
+import useCurrentTimePositions from "@/hooks/useCurrentTimePositions";
+
 import { defaultMarker } from "./icons";
 import { useViewPoint } from "./useViewPoint";
 import AnimatedMap from "./AnimatedMap";
 import ChangeMapView from "./ChangeMapView";
+import CurrentTimeMarkers from "./CurrentTimeMarkers";
 import StaticMap from "./StaticMap";
 
 type Props = {
@@ -20,10 +23,12 @@ type Props = {
   isFiltered?: boolean;
   stats?: TravelStats;
   isAnimating?: boolean;
+  currentTimeMinutes?: number | null;
 };
 
-const TravelMap = ({ travels, isFiltered, stats, isAnimating }: Props) => {
+const TravelMap = ({ travels, isFiltered, stats, isAnimating, currentTimeMinutes = null }: Props) => {
   const t = useTranslations("TravelMap");
+  const currentTimePositions = useCurrentTimePositions(travels, currentTimeMinutes);
 
   const { count = 0 } = stats || {}
   const { zoom, mapCenter } = useViewPoint({ travels, count, isFiltered })
@@ -35,7 +40,9 @@ const TravelMap = ({ travels, isFiltered, stats, isAnimating }: Props) => {
   if (travels.length === 0) {
     return (
       <div className="w-2/10 h-87 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 dark:text-gray-400">{t("noLocations")}</p>
+        <p className="text-gray-500 dark:text-gray-400">
+          {t(currentTimePositions ? "noTravelsAtCurrentTime" : "noLocations")}
+        </p>
       </div>
     );
   }
@@ -60,7 +67,13 @@ const TravelMap = ({ travels, isFiltered, stats, isAnimating }: Props) => {
         ) : (
           <>
             <ChangeMapView center={mapCenter} zoom={zoom} />
-            <StaticMap travels={travels} stats={stats} isFiltered={isFiltered} />
+            <StaticMap
+              travels={travels}
+              stats={currentTimePositions ? undefined : stats}
+              isFiltered={isFiltered || !!currentTimePositions}
+              hideLocations={!!currentTimePositions}
+            />
+            {currentTimePositions && <CurrentTimeMarkers positions={currentTimePositions} />}
           </>
         )}
       </MapContainer>

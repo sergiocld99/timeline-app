@@ -79,7 +79,7 @@ Obtiene todos los viajes con filtros opcionales.
 - `skipStats` (boolean, opcional): Si es `true`, la respuesta omitirá `stats` y devolverá únicamente `travels`. A diferencia de `statsOnly`, esto sí evita el cálculo (`calculateTravelStats` no se ejecuta).
 - `limit` (number, opcional): Recorta la cantidad de viajes devueltos en `travels` (los primeros N según `sortingField`/orden de fecha desc). No afecta `stats`, que siempre se calcula sobre el rango completo salvo que `skipStats=true`.
 
-**Response:** `{ travels: [...], stats: {...} }` (Si `statsOnly=true`, el nodo `travels` se omite). Cuando se usa `includeByLine=true`, `stats.byLine` contiene `{ line, count, totalKm, totalMinutes, averageSpeed }` por cada línea de colectivo con viajes en el rango (`averageSpeed` = `totalKm / (totalMinutes / 60)`, redondeado a 2 decimales y `0` si no hay duración), ordenada por cantidad de viajes, luego minutos totales y número de línea.
+**Response:** `{ travels: [...], stats: {...} }` (Si `statsOnly=true`, el nodo `travels` se omite). Cada travel enriquecido incluye `timeWindow: { startMinutes, endMinutes, spanMinutes, wrapsMidnight }`: la ventana de reloj (minutos desde medianoche, dígitos Argentina ya bakeados en el ISO) con el día ignorado, para que los clientes puedan compararla con la hora actual sin volver a derivarla. Cuando se usa `includeByLine=true`, `stats.byLine` contiene `{ line, count, totalKm, totalMinutes, averageSpeed }` por cada línea de colectivo con viajes en el rango (`averageSpeed` = `totalKm / (totalMinutes / 60)`, redondeado a 2 decimales y `0` si no hay duración), ordenada por cantidad de viajes, luego minutos totales y número de línea.
 
 ---
 

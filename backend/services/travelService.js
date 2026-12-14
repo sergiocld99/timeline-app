@@ -1,5 +1,5 @@
 import { calculateHome, ROUTE_SEPARATOR } from "./routeService.js";
-import { getHourParts } from "./timeService.js";
+import { getHourParts, getTimeWindow } from "./timeService.js";
 import { getMedian } from "../utils/index.js";
 
 const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -123,6 +123,7 @@ export const enrichTravels = (travels) => {
 
     // From FE: analize/travel.ts
     t.set('hourParts', getHourParts(t.startTime, t.endTime, duration), { strict: false });
+    t.set('timeWindow', getTimeWindow(t.startTime, t.endTime), { strict: false });
 
     return t;
   });

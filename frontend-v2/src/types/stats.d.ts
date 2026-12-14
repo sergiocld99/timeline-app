@@ -61,4 +61,9 @@ type FilteringByDayHour = {
   value: { day: string, hour: string }
 }
 
-export type FilteringData = FilteringByZipcode | FilteringByLocation | FilteringByTime | FilteringByCross | FilteringByMode | FilteringByLine | FilteringByDayHour
+type FilteringByCurrentTime = {
+  type: 'currentTime'
+  value: number
+}
+
+export type FilteringData = FilteringByZipcode | FilteringByLocation | FilteringByTime | FilteringByCross | FilteringByMode | FilteringByLine | FilteringByDayHour | FilteringByCurrentTime

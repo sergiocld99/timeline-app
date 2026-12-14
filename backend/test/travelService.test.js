@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { calculateByLineStats, calculateTravelStats, computeDestinationSuggestion } from '../services/travelService.js';
+import { calculateByLineStats, calculateTravelStats, computeDestinationSuggestion, enrichTravels } from '../services/travelService.js';
 
 const travel = (isoTime, destination, durationMinutes = 30) => ({
   startTime: new Date(isoTime),
@@ -207,5 +207,25 @@ test('travelService.calculateByLineStats', async (t) => {
     const byLine = calculateByLineStats([lineTravel('99', 'car')]);
 
     assert.deepStrictEqual(byLine, []);
+  });
+});
+
+test('travelService.enrichTravels exposes the wall-clock time window', async (t) => {
+  await t.test('sets timeWindow alongside the other derived fields', () => {
+    const travelDoc = {
+      startTime: new Date('2026-03-02T22:00:00.000Z'),
+      endTime: new Date('2026-03-03T02:00:00.000Z'),
+      distance: 10,
+      set(key, value) { this[key] = value; },
+    };
+
+    const [enriched] = enrichTravels([travelDoc]);
+
+    assert.deepStrictEqual(enriched.timeWindow, {
+      startMinutes: 1320,
+      endMinutes: 120,
+      spanMinutes: 240,
+      wrapsMidnight: true,
+    });
   });
 });

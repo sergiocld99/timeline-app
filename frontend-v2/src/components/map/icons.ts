@@ -1,5 +1,7 @@
 import L from "leaflet";
 
+import { getTransportModeColor } from "@/utils/transportModeColor";
+
 export const defaultMarker = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -69,3 +71,13 @@ const createPulsingIcon = (color: string) => L.divIcon({
 
 export const pulsingIcon = createPulsingIcon("#3b82f6")
 export const pulsingGreenIcon = createPulsingIcon("#22c55e")
+
+const createArrowIcon = (heading: number, color: string) => L.divIcon({
+  className: "",
+  iconSize: [40, 40],
+  iconAnchor: [20, 20],
+  html: `<div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg);filter:drop-shadow(0 1px 2px #0008)"><svg width="36" height="36" viewBox="0 0 24 24" fill="${color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2 L20 21 L12 17 L4 21 Z"/></svg></div>`,
+})
+
+export const currentTimeArrow = (heading: number, modeOfTransport: string) =>
+  createArrowIcon(heading, getTransportModeColor(modeOfTransport))

@@ -16,6 +16,16 @@ vi.mock("@/utils/date", () => ({
 const travel = (id: string, line?: string, modeOfTransport = "bus") =>
   ({ _id: id, line, modeOfTransport }) as unknown as Travel;
 
+const timedTravel = (id: string, startMinutes: number, spanMinutes: number, line?: string) => ({
+  ...travel(id, line),
+  timeWindow: {
+    startMinutes,
+    endMinutes: startMinutes + spanMinutes,
+    spanMinutes,
+    wrapsMidnight: false,
+  },
+}) as unknown as Travel;
+
 afterEach(cleanup);
 
 describe("useTravelFilter line filter", () => {
@@ -44,5 +54,45 @@ describe("useTravelFilter line filter", () => {
 
     expect(result.current.filteredTravels).toEqual(travels);
     expect(result.current.appliedFilter).toBeNull();
+  });
+});
+
+describe("useTravelFilter current-time filter", () => {
+  const now = 11 * 60 + 30;
+  const travels = [
+    timedTravel("active", 11 * 60, 60, "152"),
+    timedTravel("future", 12 * 60, 60, "60"),
+  ];
+
+  it("keeps only travels active at that minute and exposes the HH:MM filter name", () => {
+    const { result } = renderHook(() => useTravelFilter(travels));
+
+    act(() => result.current.onFilter({ type: "currentTime", value: now }));
+
+    expect(result.current.filteredTravels.map(t => t._id)).toEqual(["active"]);
+    expect(result.current.appliedFilter).toBe("11:30");
+    expect(result.current.currentTimeMinutes).toBe(now);
+  });
+
+  it("clears the clock filter when the filter is removed", () => {
+    const { result } = renderHook(() => useTravelFilter(travels));
+
+    act(() => result.current.onFilter({ type: "currentTime", value: now }));
+    act(() => result.current.onFilter());
+
+    expect(result.current.filteredTravels).toEqual(travels);
+    expect(result.current.appliedFilter).toBeNull();
+    expect(result.current.currentTimeMinutes).toBeNull();
+  });
+
+  it("clears the clock state when another filter replaces it", () => {
+    const { result } = renderHook(() => useTravelFilter(travels));
+
+    act(() => result.current.onFilter({ type: "currentTime", value: now }));
+    act(() => result.current.onFilter({ type: "line", value: "60" }));
+
+    expect(result.current.filteredTravels.map(t => t._id)).toEqual(["future"]);
+    expect(result.current.appliedFilter).toBe("60");
+    expect(result.current.currentTimeMinutes).toBeNull();
   });
 });
