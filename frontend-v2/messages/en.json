@@ -93,7 +93,12 @@
     "line": "Line",
     "crosses": "Crosses",
     "emptyNotes": "No notes added yet.",
-    "close": "Close"
+    "close": "Close",
+    "sort": {
+      "date": "Date",
+      "duration": "Duration",
+      "distance": "Distance"
+    }
   },
   "TravelMap": {
     "noLocations": "No travel locations to display",
@@ -316,7 +321,6 @@
     "errorLoading": "Error loading visits. Please try refreshing the page.",
     "noVisitsFound": "No visits found for the selected date range.",
     "sort": {
-      "by": "Sort by",
       "date": "Date",
       "duration": "Duration"
     },
@@ -351,7 +355,6 @@
     "minutes": "{minutes} min",
     "speed": "{speed} km/h",
     "sort": {
-      "by": "Sort by",
       "rides": "Rides",
       "speed": "Speed",
       "duration": "Duration",

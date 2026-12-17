@@ -5,7 +5,7 @@ import type { FilteringByCross } from "@/types/stats";
 import type { TravelTableSource } from "@/types/props";
 
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -24,6 +24,7 @@ import RemoveFilterBtn from '../buttons/RemoveFilterBtn';
 import DateRangeSelector from '../selectors/DateRangeSelector';
 import TravelListContent from '../mobile/TravelListContent';
 import CrossSelector, { FILTER_ALL } from "../selectors/CrossSelector";
+import TravelSortSelector, { sortTravels, type TravelSortOption } from "../selectors/TravelSortSelector";
 
 import TravelTableContent from './TravelTableContent';
 import TravelTablePagination from './TravelTablePagination';
@@ -49,7 +50,9 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isCrossSelectorDisabled, setIsCrossSelectorDisabled] = useState(false);
   const [selectedCrossId, setSelectedCrossId] = useState<string>(FILTER_ALL);
-  const { page, totalPages, pageItems, goToPage, next, prev } = usePagination(travels);
+  const [sortOption, setSortOption] = useState<TravelSortOption>("date");
+  const sortedTravels = useMemo(() => sortTravels(travels, sortOption), [travels, sortOption]);
+  const { page, totalPages, pageItems, goToPage, next, prev } = usePagination(sortedTravels);
   const tableRef = useRef<HTMLDivElement>(null);
 
   const scrollToTable = () => {
@@ -117,19 +120,20 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
               filterName={translateDay(appliedFilter, t)}
             />
           )}
+          <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
           <ExportButton handleClick={handleExportCsv} />
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <DateRangeSelector isGold={isGold} />
-        {travels.length === 0 && (
+        {sortedTravels.length === 0 && (
           <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             {t("Travels.noTravelsFound")}
           </div>
         )}
         <div className="hidden lg:block">
           <TravelTableContent
-            travels={travels}
+            travels={sortedTravels}
             pageItems={pageItems}
             stats={stats}
             onUpdate={onUpdateTravel}
