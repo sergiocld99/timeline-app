@@ -93,7 +93,12 @@
     "line": "Línea",
     "crosses": "Cruces",
     "emptyNotes": "No se agregaron notas",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "sort": {
+      "date": "Fecha",
+      "duration": "Duración",
+      "distance": "Distancia"
+    }
   },
   "TravelMap": {
     "noLocations": "No hay ubicaciones para mostrar",
@@ -316,7 +321,6 @@
     "errorLoading": "Error al cargar las visitas. Por favor intente actualizar la página.",
     "noVisitsFound": "No se encontraron visitas para el rango de fechas seleccionado.",
     "sort": {
-      "by": "Ordenar por",
       "date": "Fecha",
       "duration": "Duración"
     },
@@ -351,7 +355,6 @@
     "minutes": "{minutes} min",
     "speed": "{speed} km/h",
     "sort": {
-      "by": "Ordenar por",
       "rides": "Viajes",
       "speed": "Velocidad",
       "duration": "Duración",
