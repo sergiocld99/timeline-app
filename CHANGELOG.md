@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v0.17.0
+- COD17-002: Add sort selector to travels table (#146) [221]
+
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
 - COD16-012: Add monthly places page and endpoint (#136) [1266]
