@@ -35,10 +35,6 @@ export type Travel = Weighted & {
   timeWindow: TimeWindow
 }
 
-export type TravelUpdate = Omit<Partial<Travel>, 'crosses'> & {
-  crosses?: (Cross | string)[]
-}
-
 export type TravelWithFarthestPoint = Travel & {
   farthestPoint?: Location
 }

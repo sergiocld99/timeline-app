@@ -16,7 +16,7 @@ import useTravels from "@/hooks/useTravels";
 import { getApiErrorMessage } from "@/utils/apiError";
 
 const CrossesPageClient = () => {
-  const t = useTranslations();
+  const t = useTranslations("Crosses");
   const { crosses, remove } = useCrosses();
   const { travels: travelsData, refetch: refetchTravels, updateTravel } = useTravels();
   const [orCrosses, setOrCrosses] = useState<Cross[]>([]);
@@ -52,7 +52,7 @@ const CrossesPageClient = () => {
 
   const onAddCrosses = async (travelId: string) => {
     if (editCrosses.length === 0) {
-      toast.info(t("Crosses.messages.noAdditionNeeded"));
+      toast.info(t("messages.noAdditionNeeded"));
       return;
     }
 
@@ -61,10 +61,10 @@ const CrossesPageClient = () => {
 
     updateTravel(travelId, { crosses })
       .then(tRes => {
-        toast.success(t("Crosses.messages.addedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
+        toast.success(t("messages.addedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
       })
       .catch(err => {
-        toast.error(getApiErrorMessage(err, t, "Crosses.messages.addedCrossesError", { error: err.message || err }));
+        toast.error(getApiErrorMessage(err, t, "messages.addedCrossesError", { error: err.message || err }));
       });
   };
 
@@ -74,16 +74,16 @@ const CrossesPageClient = () => {
     const crosses = currentTravelCrosses.filter(c => !crossIdsToRemove.includes(c._id));
 
     if (currentTravelCrosses.length === crosses.length) {
-      toast.info(t("Crosses.messages.noDeletionNeeded"));
+      toast.info(t("messages.noDeletionNeeded"));
       return;
     }
 
     updateTravel(travelId, { crosses })
       .then(tRes => {
-        toast.success(t("Crosses.messages.removedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
+        toast.success(t("messages.removedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
       })
       .catch(err => {
-        toast.error(getApiErrorMessage(err, t, "Crosses.messages.removedCrossesError", { error: err.message || err }));
+        toast.error(getApiErrorMessage(err, t, "messages.removedCrossesError", { error: err.message || err }));
       })
       .finally(() => refetchTravels(orCrosses.map(cross => cross._id)));
   };

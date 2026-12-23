@@ -86,7 +86,7 @@ describe("CrossesPageClient.onAddCrosses", () => {
     });
 
     expect(updateTravelMock).not.toHaveBeenCalled();
-    expect(toastMock.info).toHaveBeenCalledWith("Crosses.messages.noAdditionNeeded");
+    expect(toastMock.info).toHaveBeenCalledWith("messages.noAdditionNeeded");
   });
 
   it("sends the duplicate selection to the backend and shows the localized error", async () => {
@@ -112,7 +112,7 @@ describe("CrossesPageClient.onAddCrosses", () => {
       crosses: [travelCrosses[0], travelCrosses[0]],
     });
     expect(toastMock.error).toHaveBeenCalledWith(
-      expect.stringContaining("Crosses.messages.duplicateCrosses")
+      expect.stringContaining("messages.duplicateCrosses")
     );
     expect(toastMock.info).not.toHaveBeenCalled();
   });

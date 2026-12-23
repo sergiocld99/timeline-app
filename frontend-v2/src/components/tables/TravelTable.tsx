@@ -1,6 +1,6 @@
 "use client";
 
-import type { Travel, TravelStats, TravelUpdate } from "@/types/travel";
+import type { Travel, TravelStats } from "@/types/travel";
 import type { FilteringByCross } from "@/types/stats";
 import type { TravelTableSource } from "@/types/props";
 
@@ -32,7 +32,7 @@ import TravelTablePagination from './TravelTablePagination';
 type Props = {
   travels: Travel[];
   stats?: TravelStats;
-  onUpdateTravel?: (id: string, updates: TravelUpdate) => Promise<Travel>;
+  onUpdateTravel?: (id: string, updates: Partial<Travel>) => Promise<Travel>;
   onDeleteTravel?: (id: string) => Promise<void>;
   onAddCrosses?: (travelId: string) => Promise<void>;
   onRemoveCrosses?: (travelId: string) => Promise<void>;

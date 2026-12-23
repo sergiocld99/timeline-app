@@ -20,22 +20,23 @@ const makeTravel = (crosses: Cross[]): Travel => ({
   crosses,
 } as Travel);
 
-const { toastMock, updateMock, closeMock, handlers } = vi.hoisted(() => ({
+const { toastMock, updateMock, closeMock, catalog, handlers } = vi.hoisted(() => ({
   toastMock: { success: vi.fn(), error: vi.fn() },
   updateMock: vi.fn(),
   closeMock: vi.fn(),
+  catalog: { crosses: [] as Cross[] },
   handlers: { onValueChange: undefined as ((value: string[]) => void) | undefined },
 }));
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
-    `${key}${values ? `:${JSON.stringify(values)}` : ""}`,
+  useTranslations: (namespace?: string) => (key: string, values?: Record<string, unknown>) =>
+    `${namespace ? `${namespace}.` : ""}${key}${values ? `:${JSON.stringify(values)}` : ""}`,
 }));
 
 vi.mock("sonner", () => ({ toast: toastMock }));
 
 vi.mock("@/hooks/useCrosses", () => ({
-  default: () => ({ crosses: allCrosses }),
+  default: () => catalog,
 }));
 
 vi.mock("@/components/autocomplete/AutocompleteCrosses", () => ({
@@ -65,6 +66,7 @@ beforeEach(() => {
   closeMock.mockReset();
   updateMock.mockResolvedValue(makeTravel([]));
   handlers.onValueChange = undefined;
+  catalog.crosses = allCrosses;
 });
 
 afterEach(cleanup);
@@ -84,7 +86,7 @@ describe("CrossesModal", () => {
     expect(screen.getByTestId("crosses-preview").textContent).toBe("UADE");
   });
 
-  it("saves the selected cross IDs and closes", async () => {
+  it("saves the selected crosses and closes", async () => {
     render(<CrossesModal travel={makeTravel([allCrosses[0]])} onClose={closeMock} onUpdate={updateMock} />);
 
     selectCrosses(["cross-1", "cross-2"]);
@@ -92,8 +94,8 @@ describe("CrossesModal", () => {
       fireEvent.click(screen.getByText("Modal.save"));
     });
 
-    expect(updateMock).toHaveBeenCalledWith("travel-1", { crosses: ["cross-1", "cross-2"] });
-    expect(toastMock.success).toHaveBeenCalledWith("Travels.messages.crossesUpdateSuccess");
+    expect(updateMock).toHaveBeenCalledWith("travel-1", { crosses: allCrosses });
+    expect(toastMock.success).toHaveBeenCalledWith("Crosses.messages.crossesUpdateSuccess");
     expect(closeMock).toHaveBeenCalledOnce();
   });
 
@@ -142,6 +144,18 @@ describe("CrossesModal", () => {
       expect.stringContaining("Crosses.messages.duplicateCrosses")
     );
     expect(closeMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the travel's crosses while the catalog has not loaded", async () => {
+    catalog.crosses = [];
+    render(<CrossesModal travel={makeTravel(allCrosses)} onClose={closeMock} onUpdate={updateMock} />);
+
+    selectCrosses(["cross-2"]);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Modal.save"));
+    });
+
+    expect(updateMock).toHaveBeenCalledWith("travel-1", { crosses: [allCrosses[1]] });
   });
 
   it("closes without saving on cancel", () => {

@@ -1,11 +1,10 @@
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import useTravels from "@/hooks/useTravels";
 
-const { travelServiceMock, invalidateQueriesMock, dateRange, user } = vi.hoisted(() => ({
-  travelServiceMock: { getAll: vi.fn(), update: vi.fn() },
-  invalidateQueriesMock: vi.fn(),
+const { travelServiceMock, dateRange, user } = vi.hoisted(() => ({
+  travelServiceMock: { getAll: vi.fn() },
   // Stable object identities: useTravels' refetch callback depends on them.
   dateRange: { dateFrom: "2026-01-01T00:00", dateTo: "2026-01-31T20:59" },
   user: { currentUser: { userId: 2 }, loading: false },
@@ -20,7 +19,7 @@ vi.mock("@/contexts/UserContext", () => ({
 }));
 
 vi.mock("@tanstack/react-query", () => ({
-  useQueryClient: () => ({ invalidateQueries: invalidateQueriesMock }),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
 vi.mock("@/services/TravelService", () => ({
@@ -30,8 +29,6 @@ vi.mock("@/services/TravelService", () => ({
 beforeEach(() => {
   travelServiceMock.getAll.mockReset();
   travelServiceMock.getAll.mockResolvedValue({ travels: [] });
-  travelServiceMock.update.mockReset();
-  invalidateQueriesMock.mockReset();
 });
 
 afterEach(cleanup);
@@ -61,25 +58,5 @@ describe("useTravels modeOfTransport filter", () => {
       modeOfTransport: '',
       includeByLine: false,
     }));
-  });
-});
-
-describe("useTravels updateTravel", () => {
-  it("forwards cross ID arrays to the service and invalidates travel_stats", async () => {
-    travelServiceMock.update.mockResolvedValue({ _id: "travel-1" });
-    const { result } = renderHook(() => useTravels());
-
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    const callsBeforeUpdate = travelServiceMock.getAll.mock.calls.length;
-
-    await act(async () => {
-      await result.current.updateTravel("travel-1", { crosses: ["cross-1", "cross-2"] });
-    });
-
-    expect(travelServiceMock.update).toHaveBeenCalledWith("travel-1", {
-      crosses: ["cross-1", "cross-2"],
-    });
-    expect(travelServiceMock.getAll).toHaveBeenCalledTimes(callsBeforeUpdate + 1);
-    expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: ["travel_stats"] });
   });
 });

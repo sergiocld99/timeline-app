@@ -65,9 +65,7 @@
       "deleteError": "Error al eliminar el viaje",
       "invalidNumbers": "Por favor ingresa números positivos válidos para distancia y duración",
       "durationExceeded": "La duración del viaje no puede exceder las 24 horas (1440 minutos)",
-      "exportError": "Error al exportar CSV:",
-      "crossesUpdateSuccess": "Cruces actualizados con éxito",
-      "crossesUpdateError": "Error al actualizar los cruces: {error}"
+      "exportError": "Error al exportar CSV:"
     },
     "tooltips": {
       "clickToEdit": "Click para editar"
@@ -279,7 +277,9 @@
       "noDeletionNeeded": "No se necesita eliminación para este viaje",
       "removedCrossesSuccess": "Después de la eliminación, el viaje tiene {count} cruces, se querían {wanted}",
       "removedCrossesError": "Error al eliminar cruces: {error}",
-      "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje"
+      "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje",
+      "crossesUpdateSuccess": "Cruces actualizados con éxito",
+      "crossesUpdateError": "Error al actualizar los cruces: {error}"
     }
   },
   "Locations": {

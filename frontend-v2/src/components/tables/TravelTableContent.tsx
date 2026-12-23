@@ -1,7 +1,7 @@
 "use client";
 
 import type { AxiosErrorResponse } from '@/types/commons';
-import type { Travel, TravelEditProps, TravelEditValues, TravelStats, TravelUpdate } from "@/types/travel";
+import type { Travel, TravelEditProps, TravelEditValues, TravelStats } from "@/types/travel";
 import type { TravelTableSource } from '@/types/props';
 
 import { Loader2, Save, X } from 'lucide-react';
@@ -33,7 +33,7 @@ type Props = {
   travels: Travel[];
   pageItems?: Travel[];
   stats?: TravelStats;
-  onUpdate?: (id: string, updates: TravelUpdate) => Promise<Travel>;
+  onUpdate?: (id: string, updates: Partial<Travel>) => Promise<Travel>;
   onDelete?: (id: string) => Promise<void>;
   onAddCrosses?: (travelId: string) => Promise<void>;
   onRemoveCrosses?: (travelId: string) => Promise<void>;

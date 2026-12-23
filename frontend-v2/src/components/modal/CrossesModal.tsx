@@ -2,7 +2,7 @@
 
 import type { AxiosErrorResponse } from "@/types/commons";
 import type { Cross } from "@/types/cross";
-import type { Travel, TravelUpdate } from "@/types/travel";
+import type { Travel } from "@/types/travel";
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -25,19 +25,21 @@ import CrossSection from "./CrossSection";
 type Props = {
   travel: Travel;
   onClose: () => void;
-  onUpdate: (id: string, updates: TravelUpdate) => Promise<Travel>;
+  onUpdate: (id: string, updates: Partial<Travel>) => Promise<Travel>;
 };
 
 // Mount it only while open: the selection is initialized from the travel on mount.
 const CrossesModal = ({ travel, onClose, onUpdate }: Props) => {
   const t = useTranslations();
+  const tCrosses = useTranslations("Crosses");
   const { crosses: allCrosses } = useCrosses();
   const currentIds = travel.crosses.map(c => c._id);
   const [selectedIds, setSelectedIds] = useState<string[]>(currentIds);
   const [isSaving, setIsSaving] = useState(false);
 
+  // The travel's own crosses come first so none is lost if the catalog has not loaded.
   const selectedCrosses = selectedIds
-    .map(id => allCrosses.find(c => c._id === id))
+    .map(id => [...travel.crosses, ...allCrosses].find(c => c._id === id))
     .filter((c): c is Cross => !!c);
 
   const handleSave = async () => {
@@ -48,12 +50,12 @@ const CrossesModal = ({ travel, onClose, onUpdate }: Props) => {
 
     try {
       setIsSaving(true);
-      await onUpdate(travel._id, { crosses: selectedIds });
-      toast.success(t("Travels.messages.crossesUpdateSuccess"));
+      await onUpdate(travel._id, { crosses: selectedCrosses });
+      toast.success(tCrosses("messages.crossesUpdateSuccess"));
       onClose();
     } catch (err) {
       const error = err as AxiosErrorResponse;
-      toast.error(getApiErrorMessage(err, t, "Travels.messages.crossesUpdateError", { error: error.message || err }));
+      toast.error(getApiErrorMessage(err, tCrosses, "messages.crossesUpdateError", { error: error.message || err }));
     } finally {
       setIsSaving(false);
     }
