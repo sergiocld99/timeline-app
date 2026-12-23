@@ -149,6 +149,7 @@
     "removeCross": "Quitar cruce",
     "add": "Agregar",
     "addNote": "Agregar nota",
+    "editCrosses": "Editar cruces",
     "addCross": "Agregar cruce",
     "remove": "Quitar",
     "search": "Buscar",
@@ -276,7 +277,9 @@
       "noDeletionNeeded": "No se necesita eliminación para este viaje",
       "removedCrossesSuccess": "Después de la eliminación, el viaje tiene {count} cruces, se querían {wanted}",
       "removedCrossesError": "Error al eliminar cruces: {error}",
-      "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje"
+      "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje",
+      "crossesUpdateSuccess": "Cruces actualizados con éxito",
+      "crossesUpdateError": "Error al actualizar los cruces: {error}"
     }
   },
   "Locations": {

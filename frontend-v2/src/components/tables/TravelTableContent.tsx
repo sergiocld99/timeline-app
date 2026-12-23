@@ -24,6 +24,7 @@ import TransportModeCell from '../cell/TransportModeCell';
 import LocationCell from '../cell/LocationCell';
 import NoteModal from '../modal/NoteModal';
 import DetailsModal from '../modal/DetailsModal';
+import CrossesModal from '../modal/CrossesModal';
 import CalendarBtn from '../buttons/CalendarBtn';
 
 import TravelTableFooter from './TravelTableFooter';
@@ -50,6 +51,7 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
   const [editValues, setEditValues] = useState<TravelEditValues>({ date: '', distance: '', duration: '', modeOfTransport: '', origin: '', destination: '', line: '' });
   const [noteTravel, setNoteTravel] = useState<Travel | null>(null);
   const [detailsTravel, setDetailsTravel] = useState<Travel | null>(null);
+  const [crossesTravel, setCrossesTravel] = useState<Travel | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const { locations } = useLocations()
 
@@ -217,6 +219,7 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
         onAddCrosses={onAddCrosses ? () => { void onAddCrosses(travel._id); } : undefined}
         onRemoveCrosses={onRemoveCrosses ? () => { void onRemoveCrosses(travel._id); } : undefined}
         onAddNote={() => setNoteTravel(travel)}
+        onEditCrosses={onUpdate ? () => setCrossesTravel(travel) : undefined}
         onViewDetails={() => setDetailsTravel(travel)}
       />
     );
@@ -291,6 +294,9 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
 
       <NoteModal travel={noteTravel} isSaving={isSaving} setTravel={setNoteTravel} setIsSaving={setIsSaving} onUpdate={onUpdate} />
       <DetailsModal travel={detailsTravel} setTravel={setDetailsTravel} />
+      {crossesTravel && onUpdate && (
+        <CrossesModal travel={crossesTravel} onClose={() => setCrossesTravel(null)} onUpdate={onUpdate} />
+      )}
     </>
   );
 };
