@@ -13,6 +13,7 @@ import CrossTable from "@/components/tables/CrossTable";
 import TravelTable from "@/components/tables/TravelTable";
 import useCrosses from "@/hooks/useCrosses";
 import useTravels from "@/hooks/useTravels";
+import { getApiErrorMessage } from "@/utils/apiError";
 
 const CrossesPageClient = () => {
   const t = useTranslations("Crosses");
@@ -50,23 +51,20 @@ const CrossesPageClient = () => {
   };
 
   const onAddCrosses = async (travelId: string) => {
-    const currentTravelCrosses = travels.find(t => t._id === travelId)?.crosses ?? [];
-    const currentIds = new Set(currentTravelCrosses.map(c => c._id));
-    const newCrosses = editCrosses.filter(c => !currentIds.has(c._id));
-
-    if (newCrosses.length === 0) {
+    if (editCrosses.length === 0) {
       toast.info(t("messages.noAdditionNeeded"));
       return;
     }
 
-    const crosses = [...currentTravelCrosses, ...newCrosses];
+    const currentTravelCrosses = travels.find(t => t._id === travelId)?.crosses ?? [];
+    const crosses = [...currentTravelCrosses, ...editCrosses];
 
     updateTravel(travelId, { crosses })
       .then(tRes => {
         toast.success(t("messages.addedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
       })
       .catch(err => {
-        toast.error(t("messages.addedCrossesError", { error: err.message || err }));
+        toast.error(getApiErrorMessage(err, t, "messages.addedCrossesError", { error: err.message || err }));
       });
   };
 
@@ -85,7 +83,7 @@ const CrossesPageClient = () => {
         toast.success(t("messages.removedCrossesSuccess", { count: tRes.crosses.length, wanted: crosses.length }));
       })
       .catch(err => {
-        toast.error(t("messages.removedCrossesError", { error: err.message || err }));
+        toast.error(getApiErrorMessage(err, t, "messages.removedCrossesError", { error: err.message || err }));
       })
       .finally(() => refetchTravels(orCrosses.map(cross => cross._id)));
   };

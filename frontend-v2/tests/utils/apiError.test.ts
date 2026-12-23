@@ -49,6 +49,23 @@ describe("getApiErrorMessage", () => {
     );
   });
 
+  it("translates the duplicate crosses code", () => {
+    const error = {
+      response: {
+        data: {
+          message: "Travel crosses cannot contain duplicates",
+          name: "BusinessRuleError",
+          code: "travel_duplicate_crosses",
+          params: { crossIds: ["68f54d2bf838e3c146ebc19e"] },
+        },
+      },
+    };
+
+    expect(getApiErrorMessage(error, t, "messages.addedCrossesError")).toBe(
+      'messages.duplicateCrosses:{"crossIds":["68f54d2bf838e3c146ebc19e"]}'
+    );
+  });
+
   it("falls back to the backend message when the code is unknown", () => {
     const error = { response: { data: { message: "Something exploded", code: "brand_new_code" } } };
 

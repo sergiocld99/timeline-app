@@ -275,7 +275,8 @@
       "addedCrossesError": "Error al agregar cruces: {error}",
       "noDeletionNeeded": "No se necesita eliminación para este viaje",
       "removedCrossesSuccess": "Después de la eliminación, el viaje tiene {count} cruces, se querían {wanted}",
-      "removedCrossesError": "Error al eliminar cruces: {error}"
+      "removedCrossesError": "Error al eliminar cruces: {error}",
+      "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje"
     }
   },
   "Locations": {
