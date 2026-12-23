@@ -2,7 +2,13 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, ready_for_review]
+    types: [opened, synchronize, ready_for_review]
+    # Matches when any commit of the PR touches it, not only the last push.
+    paths:
+      - CHANGELOG.md
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
 
 jobs:
   claude-review:
@@ -15,12 +21,28 @@ jobs:
       id-token: write
 
     steps:
+      # The changelog is usually pushed after opening the PR, so pushes count until the first review.
+      - name: Check for a previous review
+        id: previous
+        if: github.event.action == 'synchronize'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS_PATH: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          LOGINS=$(gh api --paginate "$COMMENTS_PATH" --jq '.[].user.login')
+          if grep -qxF 'claude[bot]' <<< "$LOGINS"; then
+            echo "Claude already commented on this PR, skipping"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.previous.outputs.found != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Run Claude Code Review
+        if: steps.previous.outputs.found != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
