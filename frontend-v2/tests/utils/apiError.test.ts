@@ -56,13 +56,13 @@ describe("getApiErrorMessage", () => {
           message: "Travel crosses cannot contain duplicates",
           name: "BusinessRuleError",
           code: "travel_duplicate_crosses",
-          params: { crossIds: ["68f54d2bf838e3c146ebc19e"] },
+          params: { crossIds: ["cross-1"] },
         },
       },
     };
 
     expect(getApiErrorMessage(error, t, "messages.addedCrossesError")).toBe(
-      'messages.duplicateCrosses:{"crossIds":["68f54d2bf838e3c146ebc19e"]}'
+      'messages.duplicateCrosses:{"crossIds":["cross-1"]}'
     );
   });
 
