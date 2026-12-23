@@ -41,6 +41,7 @@
   "Travels": {
     "title": "Viajes",
     "noTravelsFound": "No se encontraron viajes para el rango de fechas seleccionado :/",
+    "loadError": "No se pudieron cargar tus viajes.",
     "exportCsv": "Exportar CSV",
     "filterByCross": "Filtrar por cruce...",
     "allCrosses": "Todos los cruces",
@@ -141,6 +142,7 @@
   },
   "Actions": {
     "openMenu": "Abrir menú",
+    "retry": "Reintentar",
     "edit": "Editar",
     "delete": "Eliminar",
     "apply": "Aplicar",

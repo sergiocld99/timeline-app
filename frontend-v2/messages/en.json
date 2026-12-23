@@ -41,6 +41,7 @@
   "Travels": {
     "title": "Travels",
     "noTravelsFound": "No travels found for the selected date range :/",
+    "loadError": "Couldn't load your travels.",
     "exportCsv": "Export CSV",
     "filterByCross": "Filter by cross...",
     "allCrosses": "All crosses",
@@ -141,6 +142,7 @@
   },
   "Actions": {
     "openMenu": "Open Menu",
+    "retry": "Retry",
     "edit": "Edit",
     "delete": "Delete",
     "apply": "Apply",
