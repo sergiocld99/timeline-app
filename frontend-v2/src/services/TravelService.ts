@@ -1,4 +1,4 @@
-import type { DestinationSuggestion, Travel, TravelsData, TravelFindResult, TravelFormData } from "@/types/travel";
+import type { DestinationSuggestion, Travel, TravelFindResult, TravelFormData, TravelsData, TravelUpdate } from "@/types/travel";
 
 import axios from 'axios';
 
@@ -69,7 +69,7 @@ class TravelService {
     }
   }
 
-  static async update(id: string, travelData: Partial<Travel>) {
+  static async update(id: string, travelData: TravelUpdate) {
     try {
       const response = await axios.put<Travel>(`${baseUrl}/${id}`, travelData);
       return response.data;

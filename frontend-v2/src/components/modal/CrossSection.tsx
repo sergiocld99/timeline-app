@@ -6,11 +6,11 @@ import { calculateDistance } from "@/utils/numbers"
 
 type Props = {
   travel: Travel
-  title: string
+  crosses: Cross[]
 }
 
-const CrossSection = ({ travel, title }: Props) => {
-  const { crosses, origin, destination, distance, duration, startTime } = travel
+const CrossSection = ({ travel, crosses }: Props) => {
+  const { origin, destination, distance, duration, startTime } = travel
   const startTimestamp = new Date(startTime)
 
   if (crosses.length === 0) {
@@ -42,11 +42,8 @@ const CrossSection = ({ travel, title }: Props) => {
   const enrichedCrosses = crosses.map(c => enrichCross(c)).sort((a, b) => a.adjustedDistance - b.adjustedDistance)
 
   return (
-    <div className="border-t border-gray-100 dark:border-gray-700 pt-3">
-      <h4 className="font-semibold text-gray-500 dark:text-gray-400">{title}</h4>
-      <div className="flex flex-wrap gap-1 mt-1">
-        {enrichedCrosses.map(c => renderCross(c))}
-      </div>
+    <div className="flex flex-wrap gap-1 mt-1">
+      {enrichedCrosses.map(c => renderCross(c))}
     </div>
   )
 }

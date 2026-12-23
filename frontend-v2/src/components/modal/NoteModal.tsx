@@ -1,4 +1,4 @@
-import type { Travel } from "@/types/travel";
+import type { Travel, TravelUpdate } from "@/types/travel";
 import type { AxiosErrorResponse } from "@/types/commons";
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
@@ -21,7 +21,7 @@ type Props = {
   isSaving: boolean
   setTravel: Dispatch<SetStateAction<Travel | null>>
   setIsSaving: Dispatch<SetStateAction<boolean>>
-  onUpdate?: (id: string, updates: Partial<Travel>) => Promise<Travel>;
+  onUpdate?: (id: string, updates: TravelUpdate) => Promise<Travel>;
 }
 
 const NoteModal = ({travel, isSaving, setTravel, setIsSaving, onUpdate}: Props) => {

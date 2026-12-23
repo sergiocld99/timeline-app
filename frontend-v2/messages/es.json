@@ -65,7 +65,9 @@
       "deleteError": "Error al eliminar el viaje",
       "invalidNumbers": "Por favor ingresa números positivos válidos para distancia y duración",
       "durationExceeded": "La duración del viaje no puede exceder las 24 horas (1440 minutos)",
-      "exportError": "Error al exportar CSV:"
+      "exportError": "Error al exportar CSV:",
+      "crossesUpdateSuccess": "Cruces actualizados con éxito",
+      "crossesUpdateError": "Error al actualizar los cruces: {error}"
     },
     "tooltips": {
       "clickToEdit": "Click para editar"
@@ -149,6 +151,7 @@
     "removeCross": "Quitar cruce",
     "add": "Agregar",
     "addNote": "Agregar nota",
+    "editCrosses": "Editar cruces",
     "addCross": "Agregar cruce",
     "remove": "Quitar",
     "search": "Buscar",

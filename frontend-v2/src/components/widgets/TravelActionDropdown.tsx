@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreVertical, Edit, Trash2, Plus, Minus, Info, PlusCircle, CalendarSearchIcon } from "lucide-react";
+import { MoreVertical, Edit, Trash2, Plus, Minus, Info, PlusCircle, Waypoints, CalendarSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ type TravelActionDropdownProps = {
   onAddCrosses?: () => void;
   onRemoveCrosses?: () => void;
   onAddNote?: () => void;
+  onEditCrosses?: () => void;
   onViewDetails?: () => void;
   onGoToDate?: () => void;
 }
@@ -28,6 +29,7 @@ export function TravelActionDropdown({
   onAddCrosses,
   onRemoveCrosses,
   onAddNote,
+  onEditCrosses,
   onViewDetails,
   onGoToDate,
 }: TravelActionDropdownProps) {
@@ -56,6 +58,12 @@ export function TravelActionDropdown({
               <PlusCircle className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
               <span>{t("addNote")}</span>
             </DropdownMenuItem>
+            {onEditCrosses && (
+              <DropdownMenuItem onClick={onEditCrosses} className="cursor-pointer">
+                <Waypoints className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                <span>{t("editCrosses")}</span>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={onViewDetails} className="cursor-pointer">
               <Info className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
               <span>{t("viewDetails")}</span>

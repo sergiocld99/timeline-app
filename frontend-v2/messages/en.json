@@ -65,7 +65,9 @@
       "deleteError": "Failed to delete travel",
       "invalidNumbers": "Please enter valid positive numbers for distance and duration",
       "durationExceeded": "Travel duration cannot exceed 24 hours (1440 minutes)",
-      "exportError": "Error exporting CSV:"
+      "exportError": "Error exporting CSV:",
+      "crossesUpdateSuccess": "Crosses updated successfully",
+      "crossesUpdateError": "Failed to update crosses: {error}"
     },
     "tooltips": {
       "clickToEdit": "Click to edit"
@@ -149,6 +151,7 @@
     "removeCross": "Remove Cross",
     "add": "Add",
     "addNote": "Add Note",
+    "editCrosses": "Edit Crosses",
     "addCross": "Add Cross",
     "remove": "Remove",
     "search": "Search",

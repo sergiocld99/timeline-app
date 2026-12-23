@@ -39,16 +39,16 @@ const renderCheckbox = (id: string, onCheckedChange: (checked: CheckedState) => 
 )
 
 const CrossTable = ({ data, onCheckOR, onCheckEdit, deleteFn, isMobile = false }: Props) => {
-  const t = useTranslations("Crosses");
+  const t = useTranslations();
   const columnHeaders = !isMobile
-    ? [t('name'), t('latitude'), t('longitude'), 'OR', 'EDIT', t('actions')]
-    : [t('name'), 'OR', t('actions')];
+    ? [t('Crosses.name'), t('Crosses.latitude'), t('Crosses.longitude'), 'OR', 'EDIT', t('Crosses.actions')]
+    : [t('Crosses.name'), 'OR', t('Crosses.actions')];
 
   const handleDelete = (item: Cross) => {
-    if (window.confirm(t("messages.deleteConfirm", { name: item.name }))) {
+    if (window.confirm(t("Crosses.messages.deleteConfirm", { name: item.name }))) {
       deleteFn(item._id)
-        .then(() => toast.success(t("messages.deleteSuccess")))
-        .catch((err) => toast.error(getApiErrorMessage(err, t, "messages.deleteError", { name: item.name })));
+        .then(() => toast.success(t("Crosses.messages.deleteSuccess")))
+        .catch((err) => toast.error(getApiErrorMessage(err, t, "Crosses.messages.deleteError", { name: item.name })));
     }
   };
 
@@ -61,7 +61,7 @@ const CrossTable = ({ data, onCheckOR, onCheckEdit, deleteFn, isMobile = false }
   return (
     <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
       <CardHeader>
-        <CardTitle className="text-gray-900 dark:text-white">{t("crosses")}</CardTitle>
+        <CardTitle className="text-gray-900 dark:text-white">{t("Crosses.crosses")}</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>
@@ -87,7 +87,7 @@ const CrossTable = ({ data, onCheckOR, onCheckEdit, deleteFn, isMobile = false }
         </Table>
         {data.length === 0 && (
           <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            {t("noCrosses")}
+            {t("Crosses.noCrosses")}
           </div>
         )}
       </CardContent>

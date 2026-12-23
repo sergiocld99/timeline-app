@@ -2,9 +2,9 @@ import type { AxiosErrorResponse } from "@/types/commons";
 import type { TranslationFn } from "@/types/i18n";
 
 const API_ERROR_MESSAGE_KEYS: Record<string, string> = {
-  cross_has_associated_travel: "messages.crossHasAssociatedTravel",
-  cross_has_associated_travels: "messages.crossHasAssociatedTravels",
-  travel_duplicate_crosses: "messages.duplicateCrosses",
+  cross_has_associated_travel: "Crosses.messages.crossHasAssociatedTravel",
+  cross_has_associated_travels: "Crosses.messages.crossHasAssociatedTravels",
+  travel_duplicate_crosses: "Crosses.messages.duplicateCrosses",
 };
 
 export const getApiErrorMessage = (

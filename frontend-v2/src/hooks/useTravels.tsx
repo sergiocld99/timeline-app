@@ -1,4 +1,4 @@
-import type { Travel, TravelsData } from "@/types/travel";;
+import type { TravelsData, TravelUpdate } from "@/types/travel";
 
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,7 +29,7 @@ const useTravels = (sortingField = 'duration', locFrom = '', locTo = '', modeOfT
     })
   }, [dateFrom, dateTo, sortingField, currentUser, locFrom, locTo, modeOfTransport, includeByLine]);
 
-  const updateTravel = async (id: string, updates: Partial<Travel>) => {
+  const updateTravel = async (id: string, updates: TravelUpdate) => {
     try {
       const updatedTravel = await TravelService.update(id, updates);
       refetch();

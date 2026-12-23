@@ -101,7 +101,12 @@ const DetailsModal = ({ travel, setTravel }: Props) => {
               }
             </div>
 
-            <CrossSection travel={travel} title={t("crosses")} />
+            {travel.crosses.length > 0 && (
+              <div className="border-t border-gray-100 dark:border-gray-700 pt-3">
+                <h4 className="font-semibold text-gray-500 dark:text-gray-400">{t("crosses")}</h4>
+                <CrossSection travel={travel} crosses={travel.crosses} />
+              </div>
+            )}
             <NotesSection notes={travel.notes} title={t("notes")} emptyNotesMsg={t("emptyNotes")} />
           </div>
         )}
