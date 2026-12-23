@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { useTravelStats } from "@/hooks/useTravelStats";
+import { getHoursAndMinutes } from "@/utils";
 import { extractDate, getDaysRange } from "@/utils/date";
 
 import { PointWithCopyBtn } from "../render/coordinates";
@@ -24,12 +25,16 @@ type LabeledCount = {
 
 type DayCount = LabeledCount & {
   date: string;
+  totalDurationMs: number;
 };
 
-const mostFrequent = <T extends LabeledCount>(entries: T[]): T | null => {
-  return entries.reduce<T | null>((best, entry) => (
-    !best || entry.count > best.count ? entry : best
-  ), null);
+const pickMostActiveDay = (entries: DayCount[]): DayCount | null => {
+  return entries.reduce<DayCount | null>((best, entry) => {
+    if (!best) return entry;
+    if (entry.count > best.count) return entry;
+    if (entry.count === best.count && entry.totalDurationMs > best.totalDurationMs) return entry;
+    return best;
+  }, null);
 };
 
 // Same pattern as TravelTableContent's handleGoToDate: opens in a new tab so the
@@ -49,16 +54,18 @@ const TravelStatsSummary = ({ travels, initialStats }: Props) => {
   // doesn't return topRoutes/records, so these are derived straight from `travels`
   // to stay in sync with chart filters the same way the totals above do.
   const mostActiveDay = useMemo(() => {
-    const zipcodesByDay = new Map<string, { label: string; zipcodes: Set<string> }>();
+    const byDay = new Map<string, { label: string; zipcodes: Set<string>; totalDurationMs: number }>();
     travels.forEach(travel => {
       const date = travel.startTime.split('T')[0];
-      const entry = zipcodesByDay.get(date) || { label: extractDate(travel.startTime, tRoot), zipcodes: new Set<string>() };
+      const entry = byDay.get(date) || { label: extractDate(travel.startTime, tRoot), zipcodes: new Set<string>(), totalDurationMs: 0 };
       entry.zipcodes.add(travel.origin.zipcode);
       entry.zipcodes.add(travel.destination.zipcode);
-      zipcodesByDay.set(date, entry);
+      const durationMs = new Date(travel.endTime).getTime() - new Date(travel.startTime).getTime();
+      if (Number.isFinite(durationMs) && durationMs > 0) entry.totalDurationMs += durationMs;
+      byDay.set(date, entry);
     });
-    const entries: DayCount[] = [...zipcodesByDay.entries()].map(([date, { label, zipcodes }]) => ({ date, label, count: zipcodes.size }));
-    return mostFrequent(entries);
+    const entries: DayCount[] = [...byDay.entries()].map(([date, { label, zipcodes, totalDurationMs }]) => ({ date, label, count: zipcodes.size, totalDurationMs }));
+    return pickMostActiveDay(entries);
   }, [travels, tRoot]);
 
   const renderCenter = ({ averageLatitude, averageLongitude }: TravelStats) => (
@@ -89,21 +96,28 @@ const TravelStatsSummary = ({ travels, initialStats }: Props) => {
     )
   }
 
-  const renderMostActiveDay = ({ date, label, count }: DayCount) => (
-    <div className="flex-1 min-w-56 flex items-baseline gap-1">
-      <StatLabel>{t("summary.mostActiveDay")}</StatLabel>
-      <button
-        type="button"
-        onClick={() => handleGoToDate(date)}
-        title={tRoot("Actions.goToDate")}
-        className="inline-flex items-baseline gap-1 font-medium text-gray-900 dark:text-white hover:underline cursor-pointer"
-      >
-        <CalendarSearchIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 self-center" />
-        {label}{" "}
-        <span className="font-normal text-gray-500 dark:text-gray-400">({t("footer.placesCount", { count })})</span>
-      </button>
-    </div>
-  )
+  const renderMostActiveDay = ({ date, label, count, totalDurationMs }: DayCount) => {
+    const totalMinutes = Math.round(totalDurationMs / 60000);
+    const durationLabel = totalMinutes > 0 ? `, ${getHoursAndMinutes(totalMinutes)}` : "";
+
+    return (
+      <div className="flex-1 min-w-56 flex items-baseline gap-1">
+        <StatLabel>{t("summary.mostActiveDay")}</StatLabel>
+        <button
+          type="button"
+          onClick={() => handleGoToDate(date)}
+          title={tRoot("Actions.goToDate")}
+          className="inline-flex items-baseline gap-1 font-medium text-gray-900 dark:text-white hover:underline cursor-pointer"
+        >
+          <CalendarSearchIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 self-center" />
+          {label}{" "}
+          <span className="font-normal text-gray-500 dark:text-gray-400">
+            ({t("footer.placesCount", { count })}{durationLabel})
+          </span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-wrap gap-x-8">
