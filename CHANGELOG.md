@@ -2,6 +2,7 @@
 
 ## v0.17.0
 - COD17-002: Add sort selector to travels table (#146) [221]
+- COD17-003: Reject duplicate crosses in backend create and update (#148) [173]
 
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
