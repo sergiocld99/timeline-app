@@ -2,27 +2,16 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+    types: [opened, ready_for_review]
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
-
+    # Only PRs authored by the repo owner; this also leaves out Dependabot, which the action rejects.
+    if: github.event.pull_request.user.login == github.repository_owner && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
+      pull-requests: write
       id-token: write
 
     steps:
@@ -32,14 +21,29 @@ jobs:
           fetch-depth: 1
 
       - name: Run Claude Code Review
-        id: claude-review
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
 
+            Revisa este pull request. El código ya está en el directorio actual; usa `gh pr view` y
+            `gh pr diff` para ver la descripción y los cambios, y lee los archivos que necesites.
+
+            Busca solo problemas reales introducidos por el PR:
+            - Bugs o regresiones.
+            - Incumplimientos de las reglas de CLAUDE.md.
+            - Archivos modificados que no hacen falta para el objetivo del PR.
+
+            Verifica cada problema en el código antes de reportarlo. Ignora detalles de estilo,
+            preferencias personales y todo lo que ya cubren el linter o los tests.
+
+            Al terminar, publica siempre UN único comentario con `gh pr comment`, también si no
+            encuentras problemas. No publiques comentarios en línea. Reglas del comentario:
+            - En español, con 5 oraciones como máximo, sin títulos, listas ni tablas.
+            - Si hay problemas, menciona primero los más importantes, con su archivo y línea.
+            - Si no hay problemas, empieza con "✅ Recomiendo aprobar este PR" y resume en una
+              oración qué revisaste. No uses ✅ si reportas algún problema.
+            - Pasa el texto en `--body` entre comillas simples, sin comillas simples adentro.
+          claude_args: '--allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"'
