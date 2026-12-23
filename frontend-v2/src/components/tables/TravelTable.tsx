@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 import ExportButton from '../buttons/ExportButton';
 import RemoveFilterBtn from '../buttons/RemoveFilterBtn';
+import RetryBtn from '../buttons/RetryBtn';
 import DateRangeSelector from '../selectors/DateRangeSelector';
 import TravelListContent from '../mobile/TravelListContent';
 import CrossSelector, { FILTER_ALL } from "../selectors/CrossSelector";
@@ -40,9 +41,12 @@ type Props = {
   onRemoveFilter?: () => void;
   appliedFilter?: string | null;
   source?: TravelTableSource;
+  isLoading?: boolean;
+  hasLoadError?: boolean;
+  onRetry?: () => void;
 };
 
-const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTravel, onAddCrosses, onRemoveCrosses, onFilter, onRemoveFilter, appliedFilter, source }: Props) => {
+const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTravel, onAddCrosses, onRemoveCrosses, onFilter, onRemoveFilter, appliedFilter, source, isLoading = false, hasLoadError = false, onRetry }: Props) => {
   const t = useTranslations();
   const { dateFrom, dateTo, daysRange } = useDateRange();
   const { currentUser } = useUser();
@@ -126,9 +130,15 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <DateRangeSelector isGold={isGold} />
-        {sortedTravels.length === 0 && (
+        {hasLoadError && (
+          <div role="alert" className="flex flex-col items-center gap-3 py-8 text-red-600 dark:text-red-400">
+            <p>{t("Travels.loadError")}</p>
+            {onRetry && <RetryBtn handleClick={onRetry} disabled={isLoading} />}
+          </div>
+        )}
+        {!hasLoadError && sortedTravels.length === 0 && (
           <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-            {t("Travels.noTravelsFound")}
+            {t(isLoading ? "Common.loading" : "Travels.noTravelsFound")}
           </div>
         )}
         <div className="hidden lg:block">

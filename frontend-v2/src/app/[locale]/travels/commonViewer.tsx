@@ -22,7 +22,7 @@ const LocationCommonViewer = ({ locationId, action }: Props) => {
   const t = useTranslations("Locations")
   const tCommon = useTranslations("Common")
   const { locations, loading } = useLocations()
-  const { travels: travelsData } = useTravels('', action === 'from' ? locationId : '', action === 'to' ? locationId : '')
+  const { travels: travelsData, error, loading: travelsLoading, retry } = useTravels('', action === 'from' ? locationId : '', action === 'to' ? locationId : '')
   const { travels, stats } = travelsData
   const { filteredTravels, appliedFilter, onFilter } = useTravelFilter(travels)
 
@@ -71,6 +71,9 @@ const LocationCommonViewer = ({ locationId, action }: Props) => {
           travels={filteredTravels}
           stats={stats}
           source="locationViewer"
+          isLoading={travelsLoading}
+          hasLoadError={!!error}
+          onRetry={() => retry()}
           onRemoveFilter={() => onFilter()}
           appliedFilter={appliedFilter}
         />

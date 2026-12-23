@@ -41,7 +41,7 @@ const TravelMap = dynamic(() => import("@/components/map/TravelMap"), {
 });
 
 const TravelsPageClient = () => {
-  const { travels: travelsData, updateTravel, deleteTravel } = useTravels();
+  const { travels: travelsData, error, loading, retry, updateTravel, deleteTravel } = useTravels();
   const { travels, stats } = travelsData;
 
   const [statsView, setStatsView] = useState<StatsView>("bar");
@@ -102,6 +102,9 @@ const TravelsPageClient = () => {
           travels={filteredTravels}
           stats={stats}
           source="travels"
+          isLoading={loading}
+          hasLoadError={!!error}
+          onRetry={() => retry()}
           onUpdateTravel={updateTravel}
           onDeleteTravel={deleteTravel}
           onFilter={onFilter}

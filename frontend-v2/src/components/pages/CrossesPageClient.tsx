@@ -18,7 +18,7 @@ import { getApiErrorMessage } from "@/utils/apiError";
 const CrossesPageClient = () => {
   const t = useTranslations("Crosses");
   const { crosses, remove } = useCrosses();
-  const { travels: travelsData, refetch: refetchTravels, updateTravel } = useTravels();
+  const { travels: travelsData, error, loading, refetch: refetchTravels, retry, updateTravel } = useTravels();
   const [orCrosses, setOrCrosses] = useState<Cross[]>([]);
   const [editCrosses, setEditCrosses] = useState<Cross[]>([]);
 
@@ -105,6 +105,9 @@ const CrossesPageClient = () => {
         <TravelTable
           travels={travels}
           stats={stats}
+          isLoading={loading}
+          hasLoadError={!!error}
+          onRetry={() => retry(orCrosses.map(cross => cross._id))}
           onAddCrosses={onAddCrosses}
           onRemoveCrosses={onRemoveCrosses}
         />

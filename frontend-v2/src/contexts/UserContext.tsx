@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import type { User } from "@/types/user";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 import UserService from "@/services/UserService";
 
@@ -13,6 +13,8 @@ type UserContextType = {
   setCurrentUser: (user: User | null) => void;
   refreshUsers: () => Promise<void>;
   loading: boolean;
+  error: unknown;
+  reloadUser: () => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -21,11 +23,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [currentUser, setCurrentUserState] = useState<User | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
 
   const refreshUsers = async () => {
     try {
       const fetchedUsers = await UserService.getAll();
       setUsers(fetchedUsers);
+      setError(null);
 
       // If no current user is set, set the default user (from env or userId 1)
       if (!currentUser && fetchedUsers.length > 0) {
@@ -52,11 +56,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  useEffect(() => {
-    // Load current user from localStorage on mount
+  // On failure `loading` stays true, so consumers do not fetch data without a user.
+  const reloadUser = useCallback(async () => {
     const savedUserId = localStorage.getItem('currentUserId');
+    setError(null);
 
-    const initializeUser = async () => {
+    try {
       const fetchedUsers = await UserService.getAll();
       setUsers(fetchedUsers);
 
@@ -84,10 +89,16 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       }
 
       setLoading(false);
-    };
-
-    initializeUser();
+    } catch (err) {
+      console.error("Error loading user:", err);
+      setError(err);
+    }
   }, []);
+
+  // Load current user from localStorage on mount
+  useEffect(() => {
+    void reloadUser();
+  }, [reloadUser]);
 
   // Update current user when users list changes
   useEffect(() => {
@@ -100,7 +111,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }, [users, currentUser]);
 
   return (
-    <UserContext.Provider value={{ currentUser, users, setCurrentUser, refreshUsers, loading }}>
+    <UserContext.Provider value={{ currentUser, users, setCurrentUser, refreshUsers, loading, error, reloadUser }}>
       {children}
     </UserContext.Provider>
   );
