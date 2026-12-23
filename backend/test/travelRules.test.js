@@ -34,3 +34,54 @@ test('TravelRules.validateDuration', async (t) => {
     assert.doesNotThrow(() => TravelRules.validateDuration(start, end));
   });
 });
+
+test('TravelRules.validateCrosses', async (t) => {
+  await t.test('should accept empty, undefined or non-array values', () => {
+    assert.doesNotThrow(() => TravelRules.validateCrosses([]));
+    assert.doesNotThrow(() => TravelRules.validateCrosses(undefined));
+    assert.doesNotThrow(() => TravelRules.validateCrosses(null));
+  });
+
+  await t.test('should accept unique cross IDs', () => {
+    assert.doesNotThrow(() => TravelRules.validateCrosses(['a1', 'b2', 'c3']));
+  });
+
+  await t.test('should accept unique populated cross objects', () => {
+    const crosses = [
+      { _id: 'a1', name: 'Cruce A' },
+      { _id: 'b2', name: 'Cruce B' },
+    ];
+    assert.doesNotThrow(() => TravelRules.validateCrosses(crosses));
+  });
+
+  await t.test('should reject duplicate cross IDs with BusinessRuleError', () => {
+    try {
+      TravelRules.validateCrosses(['a1', 'b2', 'a1', 'b2', 'a1']);
+      assert.fail('expected TravelRules.validateCrosses to throw');
+    } catch (error) {
+      assert.strictEqual(error.name, 'BusinessRuleError');
+      assert.strictEqual(error.code, 'travel_duplicate_crosses');
+      assert.deepStrictEqual(error.params, { crossIds: ['a1', 'b2'] });
+    }
+  });
+
+  await t.test('should detect duplicates when mixing IDs and populated objects', () => {
+    assert.throws(
+      () => TravelRules.validateCrosses([{ _id: 'a1' }, 'b2', 'a1']),
+      /Travel crosses cannot contain duplicates/
+    );
+  });
+});
+
+test('TravelRules.normalizeCrosses', async (t) => {
+  await t.test('should map populated crosses to their ID strings', () => {
+    assert.deepStrictEqual(
+      TravelRules.normalizeCrosses([{ _id: 'a1' }, 'b2']),
+      ['a1', 'b2']
+    );
+  });
+
+  await t.test('should return non-array values unchanged', () => {
+    assert.strictEqual(TravelRules.normalizeCrosses(undefined), undefined);
+  });
+});

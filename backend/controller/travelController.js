@@ -3,11 +3,18 @@ import { getDateFrom, getDateTo, withWeight } from "../utils/index.js";
 import { calculateByLineStats, calculateTravelStats, enrichTravels } from "../services/travelService.js";
 import { useCorrectUser } from "../helpers/useCorrectUser.js";
 import { TravelRules } from "../domain/travelRules.js";
+import { BusinessRuleError } from "../error/businessRuleError.js";
 import { Money } from "../domain/value-objects/Money.js";
 import { Distance } from "../domain/value-objects/Distance.js";
 import { emitTravelUpdated } from "../events/publisher.js";
 
 const DEFAULT_SORTING_FIELD = 'duration';
+
+const sendBusinessRuleError = (res, error) => res.status(400).json({
+  message: error.message,
+  name: error.name,
+  ...(error.code && { code: error.code, params: error.params }),
+});
 
 export const getAllTravels = (req, res) => {
   const dateFrom = getDateFrom(req)
@@ -57,9 +64,13 @@ export const createTravel = (req, res) => {
 
   try {
     TravelRules.validateDuration(startTime, endTime)
+    TravelRules.validateCrosses(crosses)
     safeDistance = new Distance(distance);
     safePrice = new Money(price);
   } catch (error) {
+    if (error instanceof BusinessRuleError) {
+      return sendBusinessRuleError(res, error);
+    }
     return res.status(400).json({
       message: error.message,
       name: error.name
@@ -89,7 +100,7 @@ export const createTravel = (req, res) => {
       distance: safeDistance.value,
       price: safePrice.amount,
       line,
-      crosses: crosses || [],
+      crosses: TravelRules.normalizeCrosses(crosses) || [],
     });
 
     travel.save().then(savedTravel => {
@@ -112,10 +123,17 @@ export const updateTravel = (req, res, next) => {
       TravelRules.validateDuration(startTime, endTime)
     }
 
+    if (crosses !== undefined) {
+      TravelRules.validateCrosses(crosses)
+    }
+
     if (distance) {
       safeDistance = new Distance(distance);
     }
   } catch (error) {
+    if (error instanceof BusinessRuleError) {
+      return sendBusinessRuleError(res, error);
+    }
     return res.status(400).json({
       message: error.message,
       name: error.name
@@ -129,7 +147,7 @@ export const updateTravel = (req, res, next) => {
     destination,
     modeOfTransport,
     distance: safeDistance?.value,
-    crosses,
+    ...(crosses !== undefined && { crosses: TravelRules.normalizeCrosses(crosses) }),
     line,
     notes
   };

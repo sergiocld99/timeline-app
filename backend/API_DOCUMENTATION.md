@@ -163,6 +163,7 @@ Crea un nuevo viaje.
 **Validaciones:** 
 - Duración máxima 24 horas
 - No se permiten colisiones: no puede existir otro viaje para el mismo usuario que se superponga con el rango [startTime, endTime].
+- `crosses` no puede contener IDs duplicados (400 `BusinessRuleError`, `code: 'travel_duplicate_crosses'`, `params: { crossIds }`).
 
 **Response:** Objeto del viaje creado (201)
 
@@ -175,6 +176,7 @@ Actualiza un viaje existente.
 
 **Validaciones:** 
 - Duración máxima 24 horas si se actualizan fechas
+- `crosses` no puede contener IDs duplicados (400 `BusinessRuleError`, `code: 'travel_duplicate_crosses'`, `params: { crossIds }`).
 
 **Response:** Viaje actualizado con datos enriquecidos
 
