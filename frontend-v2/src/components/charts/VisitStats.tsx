@@ -119,14 +119,14 @@ const buildActiveDaysBars = (visits: Visit[]) => {
   ))
 }
 
+const LOCATION_COLOR_SLOTS = ["red", "orange", "yellow", "green", "blue"]
+
 const buildLocationBars = (
   topLocations: string[],
   otherKeys: string[],
   shouldShowOthers: boolean,
   onLocationClick: (location: string[]) => void
 ) => {
-  const LOCATION_COLOR_SLOTS = ["red", "orange", "yellow", "green", "blue"]
-
   return [
     ...topLocations.filter(Boolean).map((location, i) => (
       <Bar
@@ -168,6 +168,11 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
     onFilter({ type: 'location', value: location })
   }
 
+  const handleLegendClick = (dataKey: string) => {
+    const colorIndex = LOCATION_COLOR_SLOTS.indexOf(dataKey)
+    handleLocationClick(colorIndex >= 0 ? [topLocations[colorIndex]] : otherKeys)
+  }
+
   return (
     <Card className="w-8/10 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
       <CardContent className="h-[300px] flex items-center justify-center">
@@ -182,7 +187,7 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
               onClick={(e) => onFilter({ type: 'hour', value: e?.value })}
             />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
+            <ChartLegend content={<ChartLegendContent onItemClick={groupHourlyByWeekday ? undefined : handleLegendClick} />} />
             {groupHourlyByWeekday
               ? buildActiveDaysBars(visits)
               : buildLocationBars(topLocations, otherKeys, shouldShowOthers, handleLocationClick)
