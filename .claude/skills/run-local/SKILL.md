@@ -45,6 +45,7 @@ The first load of each page takes about 20 seconds while it compiles. Then give 
 ## Notes
 
 - `next dev` generates `frontend-v2/AGENTS.md`. Leave it out of commits unless the user wants it.
-- `.env` may point to a shared remote database. The E2E specs `creator` and `crosses-delete`
-  create and delete data there: ask the user before running them.
+- The E2E suite is safe to run against the real database: `creator` and `crosses-delete` only touch
+  travels dated August/September 2099 and crosses named "E2E Cross Delete...", and clean up before
+  and after each test. Use `cd e2e && npx playwright test --workers=2` to avoid running out of memory.
 - Stop only the tasks you started, by task id.
