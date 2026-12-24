@@ -1,10 +1,7 @@
 import mongoose from "mongoose";
 
 const connectToDatabase = async () => {
-  mongoose.connect(process.env.MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  }).then(() => {
+  mongoose.connect(process.env.MONGO_URI).then(() => {
     console.log("✅ Database connected successfully");
   }).catch((error) => {
     console.error("❌ Database connection failed:", error);
