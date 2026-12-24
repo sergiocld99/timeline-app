@@ -73,4 +73,19 @@ public class RepositoryTest {
     List<Travel> userRange = travelRepository.findByDateRangeAndUser(start.minusSeconds(10), end.plusSeconds(10), null);
     assertEquals(1, userRange.size());
   }
+
+  @Test
+  public void testTravelCrossingMidnightBelongsToTheDayItStarts() {
+    Location loc = aLocation().withoutId().build();
+    locationRepository.persist(loc);
+
+    Travel travel = aTravel().from(loc).to(loc).km(10.0).forUser(998)
+        .startingAt(Instant.parse("2025-11-07T23:37:00Z")).endingAt(Instant.parse("2025-11-08T00:13:00Z")).build();
+    travelRepository.persist(travel);
+
+    assertEquals(1, travelRepository.findByDateRangeAndUser(
+        Instant.parse("2025-11-07T00:00:00Z"), Instant.parse("2025-11-07T23:59:59Z"), 998).size());
+    assertEquals(0, travelRepository.findByDateRangeAndUser(
+        Instant.parse("2025-11-08T00:00:00Z"), Instant.parse("2025-11-08T23:59:59Z"), 998).size());
+  }
 }

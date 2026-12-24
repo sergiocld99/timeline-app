@@ -405,6 +405,8 @@ Export completo de un trimestre, normalizado: `travels`/`visits` referencian `or
 
 ### Parámetros de Fecha
 - Formato ISO para `dateFrom` y `dateTo`
+- Sin zona horaria (`2026-03-10T00:00`) se interpretan como hora argentina literal, igual que las fechas guardadas, sin importar la zona del servidor
+- Un viaje pertenece al rango en el que **empieza**, aunque termine después
 - Por defecto: últimos 30 días (algunos endpoints usan 100 días)
 
 ### Filtrado por Usuario
