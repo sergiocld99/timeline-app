@@ -174,6 +174,7 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
               />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' }} tickFormatter={(v) => v === 0 ? '' : v} />
               <Tooltip
+                itemSorter={({ dataKey }) => (dataKey === "prevKm" ? 0 : 1)}
                 contentStyle={{ backgroundColor: '#18181f', border: `1px solid ${BORDER}`, borderRadius: 2 }}
                 itemStyle={{ fontSize: 10, fontFamily: 'Space Mono' }}
               />
