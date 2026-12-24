@@ -120,7 +120,7 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
               />
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' }} />
               <Tooltip
-                cursor={{ fill: 'rgba(232, 255, 71, 0.05)' }}
+                cursor={{ fill: 'rgba(232, 255, 71, 0.05)', stroke: 'none' }}
                 contentStyle={{ backgroundColor: '#18181f', border: `1px solid ${BORDER}`, borderRadius: 2 }}
                 itemStyle={{ color: '#f0f0f8', fontSize: 10, fontFamily: 'Space Mono' }}
               />

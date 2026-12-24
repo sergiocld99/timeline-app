@@ -6,8 +6,8 @@ type ChartEntry = {
 };
 
 type Props = {
-  x?: number;
-  y?: number;
+  x?: number | string;
+  y?: number | string;
   payload?: { value: string; index: number };
   chartData: ChartEntry[];
   tickColor: string;

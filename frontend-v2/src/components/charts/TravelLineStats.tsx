@@ -116,7 +116,7 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickLine={false}
               axisLine={false}

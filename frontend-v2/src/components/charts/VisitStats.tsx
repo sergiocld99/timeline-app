@@ -154,7 +154,7 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
   const dailyChartData = buildDailyChartData(visits, topLocations)
   const chartConfig = buildChartConfig(topLocations, otherKeys, tCharts("modes.others"))
 
-  const hourlyChartData = groupHourlyByWeekday
+  const hourlyChartData: Array<ChartData<"hour">[number] | WeekdayHourChartRow> = groupHourlyByWeekday
     ? buildHourlyByWeekdayChartData(visits)
     : buildHourlyChartData(visits, topLocations)
 
@@ -175,7 +175,7 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
           <BarChart accessibilityLayer data={hourlyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickMargin={10}
               tickFormatter={(value) => value.slice(0, 3)}
@@ -193,13 +193,13 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
           <BarChart accessibilityLayer data={dailyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="day"
               tickMargin={10}
               tickFormatter={(value) => translateDay(value, t)}
               onClick={(e) => onFilter({ type: 'day', value: e?.value })}
             />
-            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(value, t)} />} />
+            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(String(value), t)} />} />
             {groupHourlyByWeekday
               ? <Bar dataKey="red" stackId="a">
                 {dailyChartData.map(entry => (
