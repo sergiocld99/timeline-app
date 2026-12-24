@@ -39,16 +39,6 @@ const shiftYearBack = (iso: string): string => {
   return date.toISOString();
 };
 
-const addMonths = (date: Date, months: number): Date => {
-  const result = new Date(date);
-  const targetMonth = result.getMonth() + months;
-  result.setDate(1);
-  result.setMonth(targetMonth);
-  const maxDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
-  result.setDate(Math.min(date.getDate(), maxDay));
-  return result;
-};
-
 beforeEach(() => {
   queryCalls.length = 0;
   travelStatsMock.getDashboardStats.mockReset();
@@ -68,13 +58,8 @@ describe("useDashQuery", () => {
 
     const { result } = renderHook(() => useDashQuery());
 
-    expect(result.current.currentTo).toBe("2026-09-14T12:00:00.000Z");
-
-    const fromReplica = new Date(result.current.currentTo);
-    fromReplica.setDate(1);
-    fromReplica.setMonth(fromReplica.getMonth() - 10);
-    fromReplica.setHours(0, 0, 0, 0);
-    expect(result.current.currentFrom).toBe(fromReplica.toISOString());
+    expect(result.current.currentFrom).toBe("2025-11-01T00:00:00.000Z");
+    expect(result.current.currentTo).toBe("2026-09-14T23:59:59.999Z");
 
     expect(queryCalls).toHaveLength(2);
     const [currentQuery, prevQuery] = queryCalls;
@@ -91,7 +76,7 @@ describe("useDashQuery", () => {
 
     const { result } = renderHook(() => useDashQuery());
 
-    expect(result.current.currentTo).toBe(addMonths(new Date("2026-09-14T12:00:00.000Z"), 3).toISOString());
+    expect(result.current.currentTo).toBe("2026-12-14T23:59:59.999Z");
   });
 
   it("uses ?from&?to verbatim and derives the previous period one year back", () => {
@@ -132,7 +117,7 @@ describe("useDashQuery", () => {
     expect(result.current.currentTo).toBe("2026-06-30T23:59:59.999Z");
   });
 
-  it("caps an explicit range wider than 11 months at from + 11 months", () => {
+  it("caps an explicit range at 11 distinct months", () => {
     const fromParam = "2020-01-01T00:00:00.000Z";
     const toParam = "2021-12-31T23:59:59.999Z";
     useSearchParamsMock.mockReturnValue(new URLSearchParams(`from=${fromParam}&to=${toParam}`));
@@ -140,8 +125,7 @@ describe("useDashQuery", () => {
     const { result } = renderHook(() => useDashQuery());
 
     expect(result.current.currentFrom).toBe(fromParam);
-    expect(result.current.currentTo).toBe(addMonths(new Date(fromParam), 11).toISOString());
-    expect(new Date(result.current.currentTo).getTime()).toBeLessThan(new Date(toParam).getTime());
+    expect(result.current.currentTo).toBe("2020-11-30T23:59:59.999Z");
   });
 
   it("falls back to the rolling window when from/to are unparseable or reversed", () => {
@@ -150,11 +134,11 @@ describe("useDashQuery", () => {
 
     useSearchParamsMock.mockReturnValue(new URLSearchParams("from=not-a-date&to=2026-03-31T23:59:59.999Z"));
     const invalid = renderHook(() => useDashQuery());
-    expect(invalid.result.current.currentTo).toBe("2026-09-14T12:00:00.000Z");
+    expect(invalid.result.current.currentTo).toBe("2026-09-14T23:59:59.999Z");
 
     useSearchParamsMock.mockReturnValue(new URLSearchParams("from=2026-06-01T00:00:00.000Z&to=2026-05-31T23:59:59.999Z"));
     const reversed = renderHook(() => useDashQuery());
-    expect(reversed.result.current.currentTo).toBe("2026-09-14T12:00:00.000Z");
+    expect(reversed.result.current.currentTo).toBe("2026-09-14T23:59:59.999Z");
   });
 
   it("queries the stats service with the current range and userId", async () => {

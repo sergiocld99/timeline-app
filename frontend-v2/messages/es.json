@@ -25,7 +25,7 @@
     "applyRange": "Aplicar",
     "resetRange": "Restablecer",
     "emptyRange": "Elegí una fecha inicial y una fecha final",
-    "maxRangeMessage": "El rango no puede superar los 11 meses"
+    "maxRangeMessage": "El rango no puede abarcar más de 11 meses distintos"
   },
   "PresentialAlert": {
     "lastTravel": "El último viaje al trabajo fue hace {days} días. Visitaste {destination} el {date}",
