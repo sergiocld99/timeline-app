@@ -14,6 +14,7 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { DASHBOARD_MAX_MONTHS, getMaxDateTo } from "@/utils/date/dashboardRange";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -22,20 +23,6 @@ type Props = {
   // when the URL has no explicit from/to yet (i.e. the rolling 11-month window).
   defaultFrom?: string;
   defaultTo?: string;
-};
-
-// Adds months to a YYYY-MM-DD date part using UTC arithmetic (TZ-agnostic), so
-// the returned value is the same digits regardless of machine timezone. Used to
-// bound the "to" input: the dashboard charts only span the 11-month window.
-const addMonthsToDatePart = (datePart: string, months: number): string => {
-  if (!DATE_PATTERN.test(datePart)) return "";
-
-  const [year, month, day] = datePart.split("-").map(Number);
-  const result = new Date(Date.UTC(year, month - 1, 1));
-  result.setUTCMonth(result.getUTCMonth() + months);
-  const maxDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
-  result.setUTCDate(Math.min(day, maxDay));
-  return result.toISOString().slice(0, 10);
 };
 
 const DashboardRangePicker = ({ defaultFrom, defaultTo }: Props) => {
@@ -49,7 +36,7 @@ const DashboardRangePicker = ({ defaultFrom, defaultTo }: Props) => {
 
   const [fromInput, setFromInput] = useState(fromParam?.slice(0, 10) ?? defaultFrom?.slice(0, 10) ?? "");
   const [toInput, setToInput] = useState(toParam?.slice(0, 10) ?? defaultTo?.slice(0, 10) ?? "");
-  const [hint, setHint] = useState<"emptyRange" | "maxRangeMessage" | null>(null);
+  const [hint, setHint] = useState<"emptyRange" | null>(null);
 
   useEffect(() => {
     setFromInput(fromParam?.slice(0, 10) ?? defaultFrom?.slice(0, 10) ?? "");
@@ -57,13 +44,13 @@ const DashboardRangePicker = ({ defaultFrom, defaultTo }: Props) => {
     setHint(null);
   }, [fromParam, toParam, defaultFrom, defaultTo]);
 
-  const isTooWide = Boolean(fromInput && toInput && toInput > addMonthsToDatePart(fromInput, 11));
+  const maxDateTo = getMaxDateTo(fromInput, DASHBOARD_MAX_MONTHS);
+  const isTooWide = Boolean(fromInput && toInput && toInput > maxDateTo);
+  // Shown while typing: the apply button is disabled, so it cannot trigger this one.
+  const visibleHint = isTooWide ? "maxRangeMessage" : hint;
 
   const applyRange = () => {
-    if (isTooWide) {
-      setHint("maxRangeMessage");
-      return;
-    }
+    if (isTooWide) return;
     if (isRangeInvalid(fromInput, toInput)) {
       setHint("emptyRange");
       return;
@@ -113,7 +100,7 @@ const DashboardRangePicker = ({ defaultFrom, defaultTo }: Props) => {
             id="dash-range-to"
             type="date"
             value={toInput}
-            max={addMonthsToDatePart(fromInput, 11)}
+            max={maxDateTo}
             onChange={(e) => setToInput(e.target.value)}
             className="h-9 bg-[#0a0a0f] border-[#2a2a3a] text-[#f0f0f8]"
           />
@@ -138,9 +125,9 @@ const DashboardRangePicker = ({ defaultFrom, defaultTo }: Props) => {
           {t("resetRange")}
         </Button>
       </div>
-      {hint && (
-        <p className="text-[0.65rem] font-['Space_Mono'] text-[#ff6b47]">
-          {t(hint)}
+      {visibleHint && (
+        <p role="alert" className="text-[0.65rem] font-['Space_Mono'] text-[#ff6b47]">
+          {t(visibleHint)}
         </p>
       )}
     </>
