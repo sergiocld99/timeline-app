@@ -1,17 +1,18 @@
 "use client";
 
 import type { MonthlyStats, PlacesVisited, TravelStats } from "@/types/travel";
+import type { BarShapeProps, XAxisTickContentProps } from "recharts";
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Line,
   LineChart,
+  Rectangle,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -31,6 +32,10 @@ type Props = {
   totalDistance: number;
   placesVisited: PlacesVisited;
 };
+
+// Axis props must keep a stable reference: Recharts 3 remounts the series whenever they change.
+const Y_AXIS_TICK = { fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' };
+const hideZero = (value: number) => value === 0 ? '' : String(value);
 
 const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }: Props) => {
   const t = useTranslations("Dashboard");
@@ -83,6 +88,28 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
   // next to the current count (e.g. "27" + "0" reading as "270").
   const prevPlacesCount = showYearOverYear ? (prevStats?.placesVisited?.count ?? 0) : 0;
 
+  const renderPlacesTick = useCallback((props: XAxisTickContentProps) => (
+    <MonthTick {...props} chartData={chartData} tickColor={ACCENT1} />
+  ), [chartData]);
+
+  const renderKmTick = useCallback((props: XAxisTickContentProps) => (
+    <MonthTick {...props} chartData={chartData} tickColor={ACCENT2} />
+  ), [chartData]);
+
+  // Styled via shape, not Cell: Recharts 3 remounts bars when cells change, which kills the CSS fade.
+  const renderPlacesBar = (props: BarShapeProps) => {
+    const { fill, opacity } = getMonthlyBarStyling(chartData[props.index], activeZipcode, maxPlaces);
+
+    return (
+      <Rectangle
+        {...props}
+        fill={fill}
+        fillOpacity={opacity}
+        className="transition-all duration-500 ease-in-out"
+      />
+    );
+  };
+
   return (
     <>
       {/* Chart 1: Places per month */}
@@ -116,28 +143,15 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={(props) => <MonthTick {...props} chartData={chartData} tickColor={ACCENT1} />}
+                tick={renderPlacesTick}
               />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' }} />
+              <YAxis axisLine={false} tickLine={false} tick={Y_AXIS_TICK} />
               <Tooltip
                 cursor={{ fill: 'rgba(232, 255, 71, 0.05)', stroke: 'none' }}
                 contentStyle={{ backgroundColor: '#18181f', border: `1px solid ${BORDER}`, borderRadius: 2 }}
                 itemStyle={{ color: '#f0f0f8', fontSize: 10, fontFamily: 'Space Mono' }}
               />
-              <Bar name={t("placesVisited")} dataKey="places" radius={[2, 2, 0, 0]}>
-                {chartData.map((entry, index) => {
-                  const { fill, opacity } = getMonthlyBarStyling(entry, activeZipcode, maxPlaces);
-
-                  return (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={fill}
-                      fillOpacity={opacity}
-                      className="transition-all duration-500 ease-in-out"
-                    />
-                  );
-                })}
-              </Bar>
+              <Bar name={t("placesVisited")} dataKey="places" radius={[2, 2, 0, 0]} shape={renderPlacesBar} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -170,9 +184,9 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={(props) => <MonthTick {...props} chartData={chartData} tickColor={ACCENT2} />}
+                tick={renderKmTick}
               />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' }} tickFormatter={(v) => v === 0 ? '' : v} />
+              <YAxis axisLine={false} tickLine={false} tick={Y_AXIS_TICK} tickFormatter={hideZero} />
               <Tooltip
                 itemSorter={({ dataKey }) => (dataKey === "prevKm" ? 0 : 1)}
                 contentStyle={{ backgroundColor: '#18181f', border: `1px solid ${BORDER}`, borderRadius: 2 }}
