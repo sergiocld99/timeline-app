@@ -47,9 +47,10 @@ ambiguous (see below).
      the local commit subject.
    - Body: fill `.github/pull_request_template.md` section by section based on
      `git diff origin/<base>...HEAD`:
-     - Backend/Frontend bullets: only fill the areas that actually changed (Creator/Locations/
-       Travels/Visits, Backend endpoints/business rules); leave the rest as the template's blank
-       placeholder.
+     - Only keep the sections and bullets for what actually changed; delete the rest.
+     - "Pruebas": list the procedures actually run, regressions included, with their before/after
+       result. The repo is public: replace real place names and other personal data.
+     - Next to every unchecked checklist item, say why it is unchecked.
      - **Checklist — do not check a box unless it was actually verified in this session**:
        - "Verifiqué la vista mobile": only check if a mobile viewport was actually exercised
          (e.g. via Playwright) during this session — not just because the CSS looks responsive.
