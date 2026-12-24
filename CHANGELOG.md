@@ -7,6 +7,7 @@
 - COD17-007: Show a load error with retry instead of the empty message in travels (#154) [320]
 - COD17-008: Bump Node.js from 22 to 24 (#156) [140]
 - COD17-010: Assign travels and visits to their literal Argentina day (#161) [267]
+- COD17-011: Open the travels of a frequent route from the dashboard (#164) [1157]
 
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
