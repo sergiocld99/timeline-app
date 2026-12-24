@@ -4,6 +4,7 @@ import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
 import { sortByConfigOrder } from "@/utils/chart/order"
+import { excludeZeros } from "@/utils/chart/zeros"
 import { cn } from "@/lib/utils"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
@@ -107,7 +108,7 @@ const ChartTooltip = RechartsPrimitive.Tooltip
 
 function ChartTooltipContent({
   active,
-  payload,
+  payload: allItems,
   className,
   indicator = "dot",
   hideLabel = false,
@@ -129,6 +130,8 @@ function ChartTooltipContent({
     labelKey?: string
   }) {
   const { config } = useChart()
+
+  const payload = React.useMemo(() => excludeZeros(allItems ?? []), [allItems])
 
   const tooltipLabel = React.useMemo(() => {
     if (hideLabel || !payload?.length) {
