@@ -1,6 +1,9 @@
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const FORM_DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
+/** Pages whose date range lives in the URL but must not change the app-wide one. */
+export const hasOwnDateRange = (pathname: string): boolean => pathname.startsWith("/travels/between/");
+
 export const isValidFormDateTime = (value: string): boolean => {
   if (!FORM_DATETIME_PATTERN.test(value)) return false;
 

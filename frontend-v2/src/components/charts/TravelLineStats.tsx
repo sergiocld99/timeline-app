@@ -4,6 +4,7 @@ import type { FilteringData } from "@/types/stats";
 
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
 import { cleanUnusedBorders, getChartHours } from "@/utils/chart";
 import { roundDecimals } from "@/utils/numbers";
@@ -65,6 +66,8 @@ const buildHourlyChartData = (travels: Travel[]) => {
 
 const TravelLineStats = ({ travels, onFilter }: Props) => {
   const t = useTranslations("Charts");
+  // Memoized: a new data array on every render cuts the line animation short.
+  const hourlyChartData = useMemo(() => buildHourlyChartData(travels), [travels]);
   const chartConfig = {
     car: {
       label: t("modes.car"),
@@ -91,8 +94,6 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
       color: "var(--chart-1)"
     }
   } satisfies ChartConfig
-
-  const hourlyChartData = buildHourlyChartData(travels)
 
   const handleHourClick = (value?: string) => {
     onFilter({ type: 'hour', value })

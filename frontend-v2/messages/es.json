@@ -11,6 +11,7 @@
     "frequentRoutes": "Rutas Frecuentes",
     "mostUsedRoutes": "Rutas más usadas",
     "mostFrequentRoutes": "Rutas más frecuentes",
+    "viewRouteTravels": "Ver los viajes de esta ruta",
     "topPlacesByMonths": "Lugares con más meses visitados",
     "top5": "Top 5",
     "top7": "Top 7",
@@ -320,6 +321,15 @@
       "uruguay": "Uruguay",
       "count": "{count} lugares"
     }
+  },
+  "RouteViewer": {
+    "title": "Viajes entre",
+    "direction": "Sentido",
+    "bothDirections": "Ambos sentidos",
+    "outbound": "Ida a {place}",
+    "return": "Vuelta a {place}",
+    "travelsCount": "{count, plural, one {# viaje} other {# viajes}}",
+    "averages": "Promedio: {duration} · {distance} km"
   },
   "Visits": {
     "title": "Visitas",

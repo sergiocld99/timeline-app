@@ -125,7 +125,8 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
             />
           )}
           <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
-          <ExportButton handleClick={handleExportCsv} />
+          {/* The export covers the whole date range, ignoring the route */}
+          {source !== 'routeViewer' && <ExportButton handleClick={handleExportCsv} />}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
