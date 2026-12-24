@@ -35,6 +35,8 @@ type Props = {
 
 // Axis props must keep a stable reference: Recharts 3 remounts the series whenever they change.
 const Y_AXIS_TICK = { fontSize: 10, fill: MUTED, fontFamily: 'Space Mono' };
+// Leaves room for the last month label, which is centered under the last point.
+const KM_CHART_MARGIN = { top: 5, right: 20, bottom: 5, left: 5 };
 const hideZero = (value: number) => value === 0 ? '' : String(value);
 
 const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }: Props) => {
@@ -172,7 +174,7 @@ const MonthlyCharts = ({ monthlyStats, prevStats, totalDistance, placesVisited }
         </div>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData}>
+            <LineChart data={chartData} margin={KM_CHART_MARGIN}>
               <defs>
                 <linearGradient id="colorKm" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={ACCENT2} stopOpacity={0.3} />
