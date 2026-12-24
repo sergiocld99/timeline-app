@@ -3,8 +3,8 @@ import { test, expect, type Page } from '@playwright/test';
 const DATE_FROM = '#date_from';
 
 // Needs a stats service and a database with at least one repeated route.
-const openFirstRoute = async (page: Page) => {
-  await page.goto('/en');
+const openFirstRoute = async (page: Page, dashboardUrl = '/en') => {
+  await page.goto(dashboardUrl);
   await expect(page.getByText('Most frequent routes')).toBeVisible();
   const link = page.locator('a[href*="/travels/between/"]').first();
   await expect(link).toBeVisible({ timeout: 15_000 });
@@ -33,4 +33,12 @@ test('visiting a route does not change the dates of the Travels page', async ({ 
   await page.getByRole('link', { name: 'Travels', exact: true }).first().click();
   await page.waitForURL(/\/en\/travels$/);
   await expect(page.locator(DATE_FROM)).toHaveValue(initial);
+});
+
+test('going back to the dashboard keeps its chosen dates', async ({ page }) => {
+  await openFirstRoute(page, '/en?from=2026-03-01&to=2026-11-30');
+
+  await page.getByRole('main').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/en\?from=2026-03-01&to=2026-11-30$/);
+  await expect(page.getByText('Most frequent routes')).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DASHBOARD_MAX_MONTHS, getExplicitRange, getMaxDateTo, getRollingRange } from "@/utils/date/dashboardRange";
+import { buildDashboardHref, DASHBOARD_MAX_MONTHS, getExplicitRange, getMaxDateTo, getRollingRange } from "@/utils/date/dashboardRange";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -8,6 +8,20 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("buildDashboardHref", () => {
+  it("keeps the range of the page", () => {
+    expect(buildDashboardHref("2026-03-01T00:00", "2026-11-30T23:59")).toBe("/?from=2026-03-01&to=2026-11-30");
+  });
+
+  it("keeps a range that touches exactly the dashboard's month limit", () => {
+    expect(buildDashboardHref("2026-02-01T00:00", "2026-12-31T23:59")).toBe("/?from=2026-02-01&to=2026-12-31");
+  });
+
+  it("falls back to the default range when the dashboard cannot show it whole", () => {
+    expect(buildDashboardHref("2026-02-01T00:00", "2027-01-01T23:59")).toBe("/");
+  });
 });
 
 describe("getRollingRange", () => {

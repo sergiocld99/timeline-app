@@ -39,6 +39,15 @@ export const getMaxDateTo = (from: string, maxMonths: number) => {
   return toDatePart(year, month - 1 + maxMonths, 0);
 };
 
+/** Dashboard link that keeps a page's range, or its default range when the dashboard cannot show it whole. */
+export const buildDashboardHref = (dateFrom: string, dateTo: string) => {
+  const from = dateFrom.slice(0, 10);
+  const to = dateTo.slice(0, 10);
+  if (to > getMaxDateTo(from, DASHBOARD_MAX_MONTHS)) return "/";
+
+  return `/?${new URLSearchParams({ from, to })}`;
+};
+
 /** Explicit range, capped at `maxMonths` distinct months. */
 export const getExplicitRange = (from: Date, to: Date, maxMonths: number) => {
   const currentFrom = from.toISOString();

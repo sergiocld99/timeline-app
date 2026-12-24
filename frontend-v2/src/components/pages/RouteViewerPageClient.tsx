@@ -9,11 +9,12 @@ import BackAction from "@/components/buttons/BackAction";
 import TravelLineStats from "@/components/charts/TravelLineStats";
 import RouteDirectionSelector from "@/components/selectors/RouteDirectionSelector";
 import TravelTable from "@/components/tables/TravelTable";
-import { DateRangeProvider } from "@/contexts/DateRangeContext";
+import { DateRangeProvider, useDateRange } from "@/contexts/DateRangeContext";
 import useLocations from "@/hooks/useLocations";
 import useTravelFilter from "@/hooks/useTravelFilter";
 import useTravels from "@/hooks/useTravels";
 import { Link } from "@/i18n/routing";
+import { buildDashboardHref } from "@/utils/date/dashboardRange";
 import { filterByDirection } from "@/utils/travelRoute";
 
 type Props = {
@@ -25,6 +26,7 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
   const t = useTranslations("RouteViewer");
   const tCommon = useTranslations("Common");
   const tLocations = useTranslations("Locations");
+  const { dateFrom, dateTo } = useDateRange();
   const { locations, loading: locationsLoading } = useLocations();
   const { travels: travelsData, error, loading, retry } = useTravels({ locBetween: `${locationAId},${locationBId}` });
   const { travels, stats } = travelsData;
@@ -51,7 +53,7 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
     <main className="mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Link href="/">
+          <Link href={buildDashboardHref(dateFrom, dateTo)}>
             <BackAction />
           </Link>
           <div>

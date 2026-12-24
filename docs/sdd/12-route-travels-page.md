@@ -55,6 +55,7 @@ A dedicated page, `/travels/between/[locationAId]/[locationBId]`, sibling of `/t
 - **Speed chart**: reuse `TravelLineStats` unchanged (desktop only, like the other charts). It follows the selected direction, and clicking an hour filters the table through `useTravelFilter`; changing the direction clears that filter.
 - **Table**: reuse `TravelTable`, read-only, with a new `routeViewer` source that behaves like `locationViewer`. Hide the CSV export there, because it exports the whole date range and ignores the route.
 - **Date range in the URL**: `DateRangeSelector` only syncs on the exact path `/travels`; extend it to `/travels/between/*`. The app-wide `DateRangeProvider` ignores the URL on that path, so visiting a route does not change the dates of `/travels`.
+- **Back arrow**: returns to the dashboard with the page's current range (`from`/`to`), or to its default range when it touches more than 11 months.
 - **Types and i18n**: `TopRoute.locationIds?: [string, string]` in `travel.d.ts`; new keys in `messages/es.json` and `messages/en.json`.
 
 ### 4. Matching the dashboard count
