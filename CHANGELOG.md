@@ -5,6 +5,7 @@
 - COD17-003: Reject duplicate crosses in backend create and update (#148) [173]
 - COD17-004: Add edit crosses option to travel actions dropdown (#150) [197]
 - COD17-007: Show a load error with retry instead of the empty message in travels (#154) [320]
+- COD17-008: Bump Node.js from 22 to 24 (#156) [140]
 
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
