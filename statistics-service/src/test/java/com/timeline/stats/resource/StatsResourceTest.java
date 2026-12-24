@@ -1,16 +1,22 @@
 package com.timeline.stats.resource;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.CoreMatchers.allOf;
+import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.timeline.stats.dto.DashboardStatsDTO;
 import com.timeline.stats.dto.StatsRequestDTO;
@@ -27,6 +33,8 @@ import jakarta.ws.rs.core.MediaType;
 
 @QuarkusTest
 public class StatsResourceTest {
+
+  private static final String VALID_DATE = "2026-01-01T00:00:00.000Z";
 
   @InjectMock
   StatsService statsService;
@@ -83,6 +91,51 @@ public class StatsResourceTest {
         .body("count", is(2))
         .body("home", is("Casa"))
         .body("topRoutes[0].route", is("Casa ↔ Trabajo"));
+  }
+
+  @Test
+  public void testGetMonthlyPlaces() {
+    when(dashboardService.calculateMonthlyPlaces(any(), any(), any()))
+        .thenReturn(new PlacesVisitedDTO(Set.of("12345")));
+
+    given()
+        .queryParam("dateFrom", VALID_DATE)
+        .queryParam("dateTo", VALID_DATE)
+        .queryParam("userId", 1)
+        .when()
+        .get("/api/v2/stats/monthly-places")
+        .then()
+        .statusCode(200);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "dashboard", "monthly-places" })
+  public void testInvalidDateReturnsBadRequest(String endpoint) {
+    assertBadRequest(endpoint, Map.of("dateFrom", "2026-01-01", "dateTo", VALID_DATE), "Invalid", "dateFrom");
+    assertBadRequest(endpoint, Map.of("dateFrom", VALID_DATE, "dateTo", "not-a-date"), "Invalid", "dateTo");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "dashboard", "monthly-places" })
+  public void testMissingDateReturnsBadRequest(String endpoint) {
+    assertBadRequest(endpoint, Map.of("dateTo", VALID_DATE), "Missing", "dateFrom");
+    assertBadRequest(endpoint, Map.of("dateFrom", VALID_DATE), "Missing", "dateTo");
+    assertBadRequest(endpoint, Map.of("dateFrom", "", "dateTo", VALID_DATE), "Missing", "dateFrom");
+  }
+
+  private void assertBadRequest(String endpoint, Map<String, String> params, String problem, String paramName) {
+    given()
+        .queryParams(params)
+        .queryParam("userId", 1)
+        .when()
+        .get("/api/v2/stats/" + endpoint)
+        .then()
+        .statusCode(400)
+        .contentType(MediaType.APPLICATION_JSON)
+        .body("message", allOf(containsString(problem), containsString("'" + paramName + "'"),
+            containsString("ISO-8601")));
+
+    verifyNoInteractions(dashboardService);
   }
 
   @Test
