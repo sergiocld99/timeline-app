@@ -25,8 +25,7 @@ export const getAllTravels = (req, res) => {
   // Fetch all travels with populated origin and destination (Location) fields
   Travel.find({
     ...useCorrectUser(userId),
-    startTime: { $gte: dateFrom },
-    endTime: { $lte: dateTo },
+    startTime: { $gte: dateFrom, $lte: dateTo },
     ...(crosses.length > 0 && { crosses: { $in: crosses } }),
     ...(locFrom && { origin: locFrom }),
     ...(locTo && { destination: locTo }),

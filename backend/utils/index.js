@@ -1,11 +1,20 @@
+const ZONELESS_DATE_TIME = /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+const ARGENTINA_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+// Stored dates are Argentina wall-clock digits marked as UTC, so a value without
+// a time zone is read the same way instead of in the server's time zone.
+const parseWallClock = (value) => new Date(ZONELESS_DATE_TIME.test(value) ? `${value}Z` : value);
+
+const getArgentinaNow = () => new Date(Date.now() - ARGENTINA_OFFSET_MS);
+
 export const getDateFrom = (req, daysFallback = 30) => {
   if (req.query.dateFrom) {
-    return new Date(req.query.dateFrom);
+    return parseWallClock(req.query.dateFrom);
   }
 
-  let dateFrom = new Date(Date.now());
-  dateFrom.setDate(dateFrom.getDate() - daysFallback)
-  dateFrom.setHours(0, 0, 0, 0);
+  const dateFrom = getArgentinaNow();
+  dateFrom.setUTCDate(dateFrom.getUTCDate() - daysFallback)
+  dateFrom.setUTCHours(0, 0, 0, 0);
 
   return dateFrom;
 }
@@ -14,11 +23,11 @@ export const getDateTo = (req) => {
   const { dateTo } = req.query
 
   if (dateTo) {
-    return new Date(dateTo)
+    return parseWallClock(dateTo)
   }
 
-  let result = new Date(Date.now())
-  result.setHours(23, 59, 59, 0);
+  const result = getArgentinaNow();
+  result.setUTCHours(23, 59, 59, 0);
 
   return result;
 }
