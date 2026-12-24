@@ -1,3 +1,6 @@
+// Must stay first: it sets the timezone before anything handles dates
+import "./config/timezone.js";
+
 import e from "express";
 import dotenv from "dotenv";
 import cors from "cors";
