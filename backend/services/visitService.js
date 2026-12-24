@@ -10,12 +10,16 @@ export const enrichVisits = (visits) => {
   })
 }
 
+// Stored dates are Argentina wall-clock digits marked as UTC, so the day is read
+// literally instead of in the server's time zone.
+const getLiteralDay = (date) => date.toISOString().slice(0, 10);
+
 const getTravelsStartedOn = async (date, userId) => {
   const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
+  startOfDay.setUTCHours(0, 0, 0, 0);
 
   const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
+  endOfDay.setUTCHours(23, 59, 59, 999);
 
   const travels = await Travel.find({
     ...useCorrectUser(userId),
@@ -43,7 +47,7 @@ export const calculateVisitsForDate = async (date, userId) => {
     const nextTravel = travels[i + 1];
 
     const isSameLocation = currentTravel.destination._id.equals(nextTravel.origin._id);
-    const isSameDay = currentTravel.endTime.toDateString() === nextTravel.startTime.toDateString();
+    const isSameDay = getLiteralDay(currentTravel.endTime) === getLiteralDay(nextTravel.startTime);
     const isCorrectOrder = currentTravel.endTime < nextTravel.startTime;  // strict "less" for visits >= 1 minute
 
     if (!isSameLocation || !isSameDay || !isCorrectOrder) {
@@ -55,7 +59,7 @@ export const calculateVisitsForDate = async (date, userId) => {
 
     visits.push({
       userId,
-      date: currentTravel.endTime.toDateString(),
+      date: getLiteralDay(currentTravel.endTime),
       location: currentTravel.destination._id,
       arrivalTime,
       departureTime,
