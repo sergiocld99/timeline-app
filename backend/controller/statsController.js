@@ -29,7 +29,7 @@ export const getTravelStatsByMode = (req, res) => {
   const { userId } = req.query
 
   Travel.aggregate([
-    { $match: { ...useCorrectUser(userId), startTime: { $gte: dateFrom }, endTime: { $lte: dateTo } } },
+    { $match: { ...useCorrectUser(userId), startTime: { $gte: dateFrom, $lte: dateTo } } },
     { $group: { 
       _id: '$modeOfTransport', 
       totalMinutes: { $sum: { $divide: [ { $subtract: ['$endTime', '$startTime'] }, 1000 * 60 ] } },

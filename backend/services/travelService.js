@@ -5,7 +5,7 @@ import { getMedian } from "../utils/index.js";
 const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const extractDate = (date) => {
-  const dayOfWeek = daysOfWeek[date.getDay()];
+  const dayOfWeek = daysOfWeek[date.getUTCDay()];
   const dateParts = date.toISOString().split('T')[0].split('-');
   const shortYear = dateParts[0].substring(2);
   return `${dayOfWeek} ${dateParts[2]}/${dateParts[1]}/${shortYear}`;

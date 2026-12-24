@@ -229,3 +229,32 @@ test('travelService.enrichTravels exposes the wall-clock time window', async (t)
     });
   });
 });
+
+
+test('travelService.enrichTravels reads the weekday literally in any server time zone', async (t) => {
+  const originalTimeZone = process.env.TZ;
+  t.after(() => {
+    if (originalTimeZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimeZone;
+  });
+
+  for (const timeZone of ['UTC', 'America/Argentina/Buenos_Aires', 'Asia/Tokyo']) {
+    await t.test(timeZone, () => {
+      process.env.TZ = timeZone;
+      const travelAt = (startTime, endTime) => ({
+        startTime: new Date(startTime),
+        endTime: new Date(endTime),
+        distance: 10,
+        set(key, value) { this[key] = value; },
+      });
+
+      const [early, late] = enrichTravels([
+        travelAt('2025-11-08T00:47:00.000Z', '2025-11-08T01:09:00.000Z'),
+        travelAt('2025-11-08T23:10:00.000Z', '2025-11-08T23:40:00.000Z'),
+      ]);
+
+      assert.strictEqual(early.extractedDate, 'Sat 08/11/25');
+      assert.strictEqual(late.extractedDate, 'Sat 08/11/25');
+    });
+  }
+});

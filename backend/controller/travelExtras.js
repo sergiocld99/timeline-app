@@ -21,7 +21,7 @@ export const buildGraph = (req, res) => {
   const { userId } = req.query
   const weights = {}
 
-  Travel.find({ ...useCorrectUser(userId), startTime: { $gte: dateFrom }, endTime: { $lte: dateTo } })
+  Travel.find({ ...useCorrectUser(userId), startTime: { $gte: dateFrom, $lte: dateTo } })
     .populate('origin destination').sort({ startTime: -1 }).then(travels => {
       const enrichedTravels = enrichTravels(travels);
 
@@ -114,8 +114,7 @@ export const findTravels = async (req, res) => {
     ...useCorrectUser(userId),
     origin: { $in: originIds },
     destination: { $in: destIds },
-    startTime: { $gte: dateFrom },
-    endTime: { $lte: dateTo }
+    startTime: { $gte: dateFrom, $lte: dateTo }
   }).sort({ startTime: -1 }).limit(limit).then(travels => {
     const speedData = getOverallSpeed(travels)
 
@@ -146,8 +145,7 @@ export const findAnyTravelsToCPs = async (req, res) => {
   Travel.find({
     ...useCorrectUser(userId),
     destination: { $in: locIds },
-    startTime: { $gte: dateFrom },
-    endTime: { $lte: dateTo }
+    startTime: { $gte: dateFrom, $lte: dateTo }
   }).populate("destination").sort({ startTime: -1 }).then(travels => {
     res.json({ count: travels.length, travels })
   }).catch(err => {
@@ -163,8 +161,7 @@ export const exportTravelsCsv = async (req, res) => {
 
     const travels = await Travel.find({
       ...useCorrectUser(userId),
-      startTime: { $gte: dateFrom },
-      endTime: { $lte: dateTo }
+      startTime: { $gte: dateFrom, $lte: dateTo }
     })
       .populate('origin destination crosses')
       .sort({ startTime: 1 });
