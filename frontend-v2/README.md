@@ -23,7 +23,7 @@ A modern Next.js frontend for tracking travels, visits, and locations with inter
 
 ### Prerequisites
 
-- Node.js 22+ (aligned with `engines` in `package.json`)
+- Node.js 24+ (aligned with `engines` in `package.json`)
 - Backend API running on `http://localhost:3000/api`
 
 ### Installation

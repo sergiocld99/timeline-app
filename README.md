@@ -61,7 +61,7 @@ timeline-app/
 
 ### Prerequisites
 - Docker and Docker Compose
-- Node.js 22+ (for local backend/frontend/tooling development)
+- Node.js 24+ (for local backend/frontend/tooling development)
 
 ### Quick Start with Docker
 
