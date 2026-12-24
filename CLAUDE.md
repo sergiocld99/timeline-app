@@ -26,12 +26,7 @@ docker compose up --build -d
 After a backend dependency bump add `-V` (`docker compose up --build -d -V`): the anonymous `node_modules` volume otherwise keeps the old packages.
 
 ### Full stack without Docker (preferred on Windows)
-Requires Node 24, Java 21 and a root `.env` whose MongoDB URIs are reachable from the host. Run each service from the repo root, in its own terminal, so they all pick up that `.env`:
-```bash
-node backend/index.js                       # http://localhost:3000
-java -Xmx256m -jar statistics-service/target/quarkus-app/quarkus-run.jar   # http://localhost:8081 (build it first: ./mvnw package -DskipTests)
-npm --prefix frontend-v2 run dev -- -p 3002 # http://localhost:3002
-```
+Use the `run-local` skill (`.claude/skills/run-local/SKILL.md`).
 
 ### Backend (Node/Express)
 ```bash
@@ -111,7 +106,7 @@ ESLint enforces `import/order` (type → builtin → external → internal → p
 ## Cross-cutting rules
 
 - **When you find a pre-existing bug** (not introduced by the current change) while working on something else, don't fix it inline and don't open a GitHub issue silently — tell the user what you found and ask for confirmation before filing the issue.
-- **Validate the running app before `git commit`.** On Windows, Docker is not required: running the affected services locally (see "Full stack without Docker") is enough, and for UI changes the user's confirmation that it looks right there is the gate. On other systems, run `docker compose up --build -d` first in that session, as the final check that the full stack builds and runs.
+- **Validate the running app before `git commit`.** On Windows, Docker is not required: running the affected services locally (`run-local` skill) is enough, and for UI changes the user's confirmation that it looks right there is the gate. On other systems, run `docker compose up --build -d` first in that session, as the final check that the full stack builds and runs.
 - **Never commit UI changes without explicit user confirmation that the rendered UI is correct.** After making a UI change, rebuild/restart the stack, tell the user how to check it, and wait for them to verify and say it looks right before committing — don't commit on lint/build/typecheck alone. (For non-UI changes, the validation rule above remains the final gate.)
 - **Every hook change ships with unit tests.** Whenever you add or modify a hook (anything under `frontend-v2/src/hooks/` or a custom hook anywhere in the frontend), add or extend the matching vitest spec under `frontend-v2/tests/` — hook logic is deterministic and unit-testable, so a behavioral hook change without a test is incomplete, and `npm test` must pass before finishing the task.
 - **Software Design Documents**: non-trivial features or architectural changes should get a doc in `docs/sdd/` (copy `template.md`) before implementation.
