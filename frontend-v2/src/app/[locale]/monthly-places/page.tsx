@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import CentroidSummary from "@/components/monthly-places/CentroidSummary";
 import ZipcodeRow from "@/components/monthly-places/ZipcodeRow";
+import { formatDayMonthYear } from "@/utils/date";
 import { calculateCentroids, getPlaceGroupForZipcode } from "@/utils/monthlyPlaces";
 
 const MonthlyPlacesPage = () => {
@@ -110,8 +111,8 @@ const MonthlyPlacesPage = () => {
                 >
                   {zipcodes.length === 0
                     ? t("noDataMessage", {
-                        from: currentFrom ? new Date(currentFrom).toLocaleDateString() : "-",
-                        to: currentTo ? new Date(currentTo).toLocaleDateString() : "-",
+                        from: formatDayMonthYear(currentFrom),
+                        to: formatDayMonthYear(currentTo),
                       })
                     : t("noPlacesInGroup")}
                 </TableCell>

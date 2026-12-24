@@ -36,13 +36,13 @@ compute for that PR.
 2. **Threshold** — if `SIZE < 100`, the PR is considered too small to log. **Do not touch
    `CHANGELOG.md`.** Report the computed size and stop.
 
-3. **COD increment** — if `SIZE >= 100`:
+3. **COD step** — if `SIZE >= 100`:
    ```
-   increment = floor(SIZE / 100)   # bash: $(( SIZE / 100 )), integer division truncates already
+   step = floor(SIZE / 100)   # bash: $(( SIZE / 100 )), integer division truncates already
    ```
 
-4. **E2E gate** — if `increment > 10`, the change is big enough that it must be certified against
-   the Playwright E2E suite before the entry is considered done (`increment == 10` — i.e. SIZE
+4. **E2E gate** — if `step > 10`, the change is big enough that it must be certified against
+   the Playwright E2E suite before the entry is considered done (`step == 10` — i.e. SIZE
    between 1000 and 1099 — does **not** trigger it):
    ```bash
    cd e2e && npm test
@@ -57,10 +57,12 @@ compute for that PR.
    Its COD prefix is the version's minor number: `v0.10.0` → `COD10`, `v0.9.0` → `COD9`.
 
 6. **Next COD number** — within that milestone's section (from its heading down to the next
-   `## ` heading), find every `CODn-XXX` line and take the max `XXX`. The new entry's number is:
+   `## ` heading), find every `CODn-XXX` line and take the max `XXX`. The new entry's number is the
+   **smallest multiple of `step` greater than that max** (never reuse or go below it):
    ```
-   new_num = max_existing_XXX + increment
+   new_num = (max_existing_XXX / step + 1) * step   # integer division
    ```
+   E.g. SIZE 760 → step 7, so after `010` the next number is `014`; SIZE 1200 → multiples of 12.
    Zero-pad to match the existing width (3 digits today, e.g. `009`, `042`; widen only if a
    number would overflow it).
 
@@ -83,9 +85,9 @@ compute for that PR.
 3. Run the exact `STATS`/`NUM_ARR`/`PRODUCT`/`SIZE` snippet from the rule above against
    `origin/<base>...HEAD`.
 4. If `SIZE < 100`: tell the user the size and that no changelog entry is needed. Stop here.
-5. Compute `increment`, read `CHANGELOG.md`, locate the current (undated) milestone section and
+5. Compute `step`, read `CHANGELOG.md`, locate the current (undated) milestone section and
    its COD prefix, find `max_existing_XXX`, compute `new_num`.
-6. **If `increment > 10`**: run the Playwright E2E suite (stack already up) before finishing —
+6. **If `step > 10`**: run the Playwright E2E suite (stack already up) before finishing —
    `cd e2e && npm test`. Treat a failure as blocking (report it and stop) unless the user accepts
    it. When it passes, note it in the summary so the user knows the E2E gate ran.
 7. Get the PR title/number with `gh pr view --json title,number` (current branch). If that fails
@@ -94,14 +96,14 @@ compute for that PR.
 8. Edit `CHANGELOG.md`: insert the new `- CODn-XXX: ... (#N) [SIZE]` line at the end of the
    current milestone's entries.
 9. Show the user the resulting diff (`git diff CHANGELOG.md`) and a one-line summary: size,
-   increment, and the new COD number assigned.
+   step, and the new COD number assigned.
 
 ## Notes / edge cases
 
 - If there are multiple undated `## v` headings (shouldn't normally happen), use the topmost one
   and flag it to the user rather than guessing silently.
 - If the milestone section has no existing `CODn-XXX` entries yet, `max_existing_XXX` is `0`
-  (i.e. the new entry starts at `increment`, zero-padded).
+  (i.e. the new entry starts at `step`, zero-padded).
 - Never run this against uncommitted/unpushed changes only — the size calc reads `origin/<base>`,
   so make sure the branch's commits are pushed first (or diff will be against a stale/missing ref).
 - This skill only ever appends one line to `CHANGELOG.md`. It never edits or reorders any other
