@@ -11,10 +11,13 @@ import com.timeline.stats.service.DashboardService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Map;
 
 /**
  * REST API for travel statistics
@@ -63,7 +66,7 @@ public class StatsResource {
     @QueryParam("dateTo") String dateTo,
     @QueryParam("userId") Integer userId
   ) {
-    return dashboardService.calculateDashboardStats(Instant.parse(dateFrom), Instant.parse(dateTo), userId);
+    return dashboardService.calculateDashboardStats(parseDate("dateFrom", dateFrom), parseDate("dateTo", dateTo), userId);
   }
 
   @GET 
@@ -73,6 +76,27 @@ public class StatsResource {
     @QueryParam("dateTo") String dateTo,
     @QueryParam("userId") Integer userId
   ) {
-    return dashboardService.calculateMonthlyPlaces(Instant.parse(dateFrom), Instant.parse(dateTo), userId);
+    return dashboardService.calculateMonthlyPlaces(parseDate("dateFrom", dateFrom), parseDate("dateTo", dateTo), userId);
+  }
+
+  private static Instant parseDate(String name, String value) {
+    if (value == null || value.isBlank()) {
+      throw badRequest("Missing required query param '" + name + "'");
+    }
+
+    try {
+      return Instant.parse(value);
+    } catch (DateTimeParseException e) {
+      throw badRequest("Invalid query param '" + name + "'");
+    }
+  }
+
+  private static BadRequestException badRequest(String problem) {
+    String message = problem + ": expected an ISO-8601 timestamp such as 2026-01-01T00:00:00.000Z";
+
+    return new BadRequestException(Response.status(Response.Status.BAD_REQUEST)
+      .type(MediaType.APPLICATION_JSON)
+      .entity(Map.of("message", message))
+      .build());
   }
 }
