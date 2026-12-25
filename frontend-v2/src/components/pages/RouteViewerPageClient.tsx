@@ -35,7 +35,7 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
   const { travels: travelsData, error, loading, retry } = useTravels({ locBetween: `${locationAId},${locationBId}` });
   const { travels, stats } = travelsData;
   const [direction, setDirection] = useState<RouteDirection>("all");
-  const [statsView, setStatsView] = useState<StatsView>("line");
+  const [statsView, setStatsView] = useState<StatsView>("bar");
   // Memoized: useTravelFilter clears its filter whenever this array changes.
   const directionTravels = useMemo(
     () => filterByDirection(travels, locationAId, direction),
@@ -76,8 +76,8 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
           />
           <div className="hidden lg:block relative flex-1 min-w-0 min-h-[350px]">
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
-              <LineViewBtn handleClick={() => setStatsView("line")} isActive={statsView === "line"} />
               <BarViewBtn handleClick={() => setStatsView("bar")} isActive={statsView === "bar"} />
+              <LineViewBtn handleClick={() => setStatsView("line")} isActive={statsView === "line"} />
             </div>
             {isChartReady && statsView === "line" && <TravelLineStats travels={filteredTravels} onFilter={onFilter} />}
             {isChartReady && statsView === "bar" && <RouteBarStats travels={filteredTravels} onFilter={onFilter} />}
