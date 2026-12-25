@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## v0.18.0
+- COD18-001: Work on release branches instead of main (#171) [156]
 - COD18-012: Open the travels of a frequent route from the dashboard (#164) [1231]
 - COD18-013: Add a bar chart by hour and weekday to the route page (#167) [132]
 
