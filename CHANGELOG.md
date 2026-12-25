@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v0.18.0
+- COD18-001: Work on release branches instead of main (#171) [156]
+
 ## v0.17.0 (2026-12-25)
 - COD17-002: Add sort selector to travels table (#146) [221]
 - COD17-003: Reject duplicate crosses in backend create and update (#148) [173]
