@@ -15,8 +15,8 @@ test.describe('Date Range Selector Validation', () => {
     const applyButton = page.getByRole('button', { name: 'Apply', exact: true });
 
     // Set a valid range: From 2026-03-01 < To 2026-03-07
-    await fillRange(page, '2026-03-01T00:00', '2026-03-07T23:59');
-    await expect(fromInput).toHaveValue('2026-03-01T00:00');
+    await fillRange(page, '2026-03-01', '2026-03-07');
+    await expect(fromInput).toHaveValue('2026-03-01');
 
     // Check that the Apply button is NOT disabled
     await expect(applyButton).toBeEnabled();
@@ -32,8 +32,8 @@ test.describe('Date Range Selector Validation', () => {
     const applyButton = page.getByRole('button', { name: 'Apply', exact: true });
 
     // Set an invalid range: From 2026-03-10 > To 2026-03-07
-    await fillRange(page, '2026-03-10T00:00', '2026-03-07T23:59');
-    await expect(fromInput).toHaveValue('2026-03-10T00:00');
+    await fillRange(page, '2026-03-10', '2026-03-07');
+    await expect(fromInput).toHaveValue('2026-03-10');
 
     // Check that the Apply button IS disabled
     await expect(applyButton).toBeDisabled();

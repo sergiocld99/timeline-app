@@ -9,7 +9,7 @@ export const fillRange = async (page: Page, from: string, to: string) => {
 // Only a hydrated selector disables Apply for an inverted range, so retry until it does.
 export const waitForHydration = async (page: Page) => {
   await expect(async () => {
-    await fillRange(page, '2026-03-10T00:00', '2026-03-07T23:59');
+    await fillRange(page, '2026-03-10', '2026-03-07');
     await expect(page.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled({ timeout: 500 });
   }).toPass({ timeout: 20000 });
 };
