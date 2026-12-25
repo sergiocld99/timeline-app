@@ -103,6 +103,19 @@ Hook/component conventions:
 
 ESLint enforces `import/order` (type → builtin → external → internal → parent → sibling → index, with blank lines between groups) and `consistent-type-imports`. Run `npm run lint` after any frontend change — it's required for CI (GitHub Actions) to pass.
 
+## Release branches
+
+`main` only holds published versions. Work for the next one goes to `release/X.Y.Z`, created from `main`.
+
+- Branch from the open release branch and point the PR to it, with the milestone of that version. Merge these PRs with **squash**.
+- Keep a single release branch open. The next one starts from `main` once the previous one is merged.
+- Urgent fixes for the published version go to `main`; then merge `main` into the open release branch.
+- Once the highest COD of the version in `CHANGELOG.md` reaches about 18, close the release:
+  1. Add the date to its changelog heading.
+  2. Open a PR from `release/X.Y.Z` to `main` and merge it with **a merge commit, never squash**: squashing loses the commit of each PR and makes both branches diverge.
+  3. Publish the GitHub release from `main`, with the tag `vX.Y.Z`.
+- Creating or closing a release is the user's decision: never do it without being asked.
+
 ## Cross-cutting rules
 
 - **When you find a pre-existing bug** (not introduced by the current change) while working on something else, don't fix it inline and don't open a GitHub issue silently — tell the user what you found and ask for confirmation before filing the issue.
@@ -111,7 +124,7 @@ ESLint enforces `import/order` (type → builtin → external → internal → p
 - **Every hook change ships with unit tests.** Whenever you add or modify a hook (anything under `frontend-v2/src/hooks/` or a custom hook anywhere in the frontend), add or extend the matching vitest spec under `frontend-v2/tests/` — hook logic is deterministic and unit-testable, so a behavioral hook change without a test is incomplete, and `npm test` must pass before finishing the task.
 - **Software Design Documents**: non-trivial features or architectural changes should get a doc in `docs/sdd/` (copy `template.md`) before implementation.
 - **Comment length (max 3 lines)**: never write a comment longer than 3 consecutive lines, including `//` blocks and JSDoc. Keep the rationale short; move longer explanations to `docs/sdd/` or the PR description instead. See `.agent/WORKFLOW_RULES.md` for details.
-- **Change distribution table when editing**: when a response includes file edits, end it with a two-column table showing the share of changed lines in `backend`, `frontend-v2` and `statistics-service`. Omit the table on read-only or conversational replies. Compute it from `git diff origin/main --numstat` (fallback: `git diff main --numstat`) plus untracked files (`git ls-files --others --exclude-standard`), count additions + deletions grouped by the first path segment, ignore other folders and binaries, and round to one decimal. See `.agent/WORKFLOW_RULES.md` for the exact format. This is distinct from the PR-size/COD calculation and never authorizes editing `CHANGELOG.md`.
+- **Change distribution table when editing**: when a response includes file edits, end it with a two-column table showing the share of changed lines in `backend`, `frontend-v2` and `statistics-service`. Omit the table on read-only or conversational replies. Compute it from `git diff origin/<base> --numstat`, where `<base>` is the open release branch (or `main` if there is none), plus untracked files (`git ls-files --others --exclude-standard`), count additions + deletions grouped by the first path segment, ignore other folders and binaries, and round to one decimal. See `.agent/WORKFLOW_RULES.md` for the exact format. This is distinct from the PR-size/COD calculation and never authorizes editing `CHANGELOG.md`.
 - **CHANGELOG.md is manually curated** — never edit it directly; the team fills it in by PR number/subject. The one exception is the `changelog-cod` skill, which computes the PR size using the same formula as `.github/workflows/pr-compliance.yml` and appends the resulting `CODn-XXX` entry — only invoke it explicitly (e.g. via `/changelog-cod`), never edit the file ad hoc.
 - **When a PR fixes/touches E2E tests** (`e2e/tests/*.spec.ts`), add the `e2e` label to the PR.
 - **MongoDB is shared** across backend (writes, via Mongoose) and statistics-service (reads only, via Panache) — Mongoose schemas are app-level validation only and don't constrain what Quarkus can read. Don't add write paths to the stats service.

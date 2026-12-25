@@ -1,5 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
+import { fillRange, waitForHydration } from './helpers/dateRange';
+
 const backendUrl = 'http://localhost:3000/api';
 
 // If a previous run of this test failed between creating and deleting the travel,
@@ -80,8 +82,8 @@ test('can create and delete travel', async ({ page }) => {
   await initialLoadPromise;
 
   // Filter by date range
-  await page.locator('#date_from').fill('2099-08-01T00:00')
-  await page.locator('#date_to').fill('2099-08-31T23:59')
+  await waitForHydration(page);
+  await fillRange(page, '2099-08-01', '2099-08-31');
 
   // Wait for the filtered travels list to load
   const filterPromise = page.waitForResponse(response =>

@@ -1,23 +1,36 @@
+<!-- Borrá las secciones que no apliquen. -->
+
+## 🎯 Problema u objetivo
+(Qué pasaba o qué se necesita, cuándo ocurre y por qué)
+
 ## ⚙️ Cambios del Backend
 - **Endpoints**: (Nuevos, modificados o eliminados)
 - **Lógica de Negocio/Validaciones**:
 
-## 🎨 Cambios del Frontend
-### Core
-- **Creator**:
-- **Locations**: 
-- **Travels**: 
-- **Visits**: 
+## 📊 Cambios del servicio de estadísticas
+- **Endpoints/Cálculos**:
 
-### Generales
-- (Componentes UI, Hooks, Refactors)
+## 🎨 Cambios del Frontend
+- **Páginas**: (Creator, Dashboard, Locations, Travels, Visits...)
+- **Generales**: (Componentes UI, Hooks, Refactors)
+
+## 🧪 Pruebas
+(Cómo se probó, incluidas las regresiones. Sin datos personales: el repo es público)
+
+| Procedimiento | Antes | Después |
+|---|---|---|
+|  |  |  |
+
+- **Tests automáticos**: (Cuáles se corrieron y su resultado)
 
 ## 🛠️ Otros cambios
-- **Testing**: (¿Se agregaron tests de Playwright?)
+- **Testing**: (Tests agregados o modificados)
 - **Infraestructura/Docker**:
 - **Calidad/ESLint/Tipos**:
+- **Datos existentes/Orden de deploy**:
 
 ## ✅ Checklist antes del Merge
+<!-- Si dejás una casilla sin marcar, aclará el motivo al lado. -->
 - [ ] Actualicé el Changelog con el formato correcto.
 - [ ] Verifiqué la vista mobile de los cambios.
 - [ ] Actualicé la Documentación de la API.

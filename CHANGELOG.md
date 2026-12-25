@@ -1,33 +1,36 @@
 # CHANGELOG
 
 ## v0.18.0
+- COD18-001: Work on release branches instead of main (#171) [156]
 - COD18-010: Migrate charts to Recharts 3 (#157) [1005]
 
-## v0.17.0
+## v0.17.0 (2026-12-25)
 - COD17-002: Add sort selector to travels table (#146) [221]
 - COD17-003: Reject duplicate crosses in backend create and update (#148) [173]
 - COD17-004: Add edit crosses option to travel actions dropdown (#150) [197]
 - COD17-007: Show a load error with retry instead of the empty message in travels (#154) [320]
 - COD17-008: Bump Node.js from 22 to 24 (#156) [140]
 - COD17-010: Assign travels and visits to their literal Argentina day (#161) [267]
+- COD17-016: Use whole Argentina days and a shared 11-month limit in the dashboard (#162) [834]
+- COD17-020: Use whole days in the date range selector (#169) [530]
 
-## v0.16.0
+## v0.16.0 (2026-12-14)
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
 - COD16-012: Add monthly places page and endpoint (#136) [1266]
 - COD16-026: Add live current-time map with navigation arrows (#144) [1476]
 
-## v0.15.0
+## v0.15.0 (2026-10-11)
 - COD15-009: Reorganize component folders into typed structure (#126) [928]
 - COD15-012: Delete cross with a travels-blocking guard and localized errors (#127) [365]
 - COD15-035: Refresh lockfiles and add E2E gate to changelog-cod skill (#129) [2399]
 - COD15-039: Clean install (#137) [1324]
 
-## v0.14.0
+## v0.14.0 (2026-09-23)
 - COD14-023: Travels table pagination (header/footer paginator, tooltips, collapsed handling) + Vitest setup (#118) [2320]
 - COD14-029: Migrate tooling to Node 22 with vitest@5 and @types/node@^22 (#122) [616]
 - COD14-033: Arbitrary date range dashboard via from/to params with range picker (#123) [472]
 
-## v0.13.0
+## v0.13.0 (2026-09-13)
 - COD13-002: predict endTime on Creator + limit/skipStats params on GET /travels (#96) [284]
 - COD13-003: Filter nearby centers by user's recent travels (#107) [125]
 - COD13-013: Animated travel timeline with crosses and synced camera (#108) [1037]
@@ -42,7 +45,7 @@
 - COD11-010: Top places by months heatmap on dashboard + empty stats handling (#97) [717]
 - COD11-019: Migrate dashboard stats to statistics-service (#100) [919]
 
-## v0.10.0
+## v0.10.0 (2026-07-24)
 - COD10-001: Add offset as dashboard query param (#74) [120]
 - COD10-005: Add Travel Modals for Notes and Details (#77) [500]
 - COD10-006: Populate origin and destination in records + new circle in map (#80) [202]
@@ -54,7 +57,7 @@
 - COD10-017: Autocomplete travel destination from origin + time-of-day history (#92) [114]
 - COD10-040: Category cards + generic subdivision registry (CABA barrios) on Locations (#93) [2367]
 
-## v0.9.0
+## v0.9.0 (2026-05-31)
 - COD9-003: Add Partido for Locations with B-Prefix zipcodes (#57) [388]
 - COD9-004: Select Crosses in Travel Creator (#59) [140]
 - COD9-012: Optimize Travel Dashboard analytics and modularize components (#60) [1236]

@@ -9,8 +9,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { usePathname } from "@/i18n/routing";
 import { useDateRange } from "@/contexts/DateRangeContext";
-import { convertToFormDate } from "@/utils";
-import { clearDateRangeFromUrl, isValidFormDateTime, replaceDateRangeInUrl } from "@/utils/dateRange";
+import { addDays, clearDateRangeFromUrl, isValidDate, replaceDateRangeInUrl } from "@/utils/dateRange";
 
 import ApplyButton from "../buttons/ApplyButton";
 import NextMonthBtn from "../buttons/NextMonthBtn";
@@ -32,9 +31,9 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
   const [dateFrom, setDateFrom] = useState(contextDateFrom);
   const [dateTo, setDateTo] = useState(contextDateTo);
 
-  const isDateFromInvalid = !isValidFormDateTime(dateFrom);
-  const isDateToInvalid = !isValidFormDateTime(dateTo);
-  const isInvalidRange = !isDateFromInvalid && !isDateToInvalid && new Date(dateFrom) > new Date(dateTo);
+  const isDateFromInvalid = !isValidDate(dateFrom);
+  const isDateToInvalid = !isValidDate(dateTo);
+  const isInvalidRange = !isDateFromInvalid && !isDateToInvalid && dateFrom > dateTo;
   const isApplyDisabled = isDateFromInvalid || isDateToInvalid || isInvalidRange;
 
   const syncDateRangeToUrl = (from: string, to: string) => {
@@ -56,31 +55,22 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
     setDateTo(e.target.value);
   };
 
-  const handleDayMovement = (dayDiff = -7 | 7) => {
-    const targetFrom = new Date(contextDateFrom)
-    const targetTo = new Date(contextDateTo)
+  const handleDayMovement = (dayDiff: number) => {
+    const targetFrom = addDays(contextDateFrom, dayDiff);
+    const targetTo = addDays(contextDateTo, dayDiff);
 
-    targetFrom.setDate(targetFrom.getDate() + dayDiff)
-    targetFrom.setHours(targetFrom.getHours() - 3)
-
-    targetTo.setDate(targetTo.getDate() + dayDiff)
-    targetTo.setHours(targetTo.getHours() - 3)
-
-    const dateFromStr = convertToFormDate(targetFrom)
-    const dateToStr = convertToFormDate(targetTo)
-
-    setDateFrom(dateFromStr)
-    setDateTo(dateToStr)
-    updateDateRange(dateFromStr, dateToStr)
-    syncDateRangeToUrl(dateFromStr, dateToStr)
+    setDateFrom(targetFrom);
+    setDateTo(targetTo);
+    updateDateRange(targetFrom, targetTo);
+    syncDateRangeToUrl(targetFrom, targetTo);
   }
 
   const handleApply = () => {
-    if (!isValidFormDateTime(dateFrom) || !isValidFormDateTime(dateTo)) {
+    if (isDateFromInvalid || isDateToInvalid) {
       alert(t("invalidDate"));
       return;
     }
-    if (new Date(dateFrom) > new Date(dateTo)) {
+    if (isInvalidRange) {
       alert(t("invalidRange"));
       return;
     }
@@ -118,7 +108,7 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
           <div className="space-y-2 flex-1">
             <Label htmlFor="date_from" className={cn("text-gray-700 dark:text-gray-300", isGold && "text-amber-800 dark:text-amber-300")}>{t("from")}</Label>
             <Input
-              type="datetime-local"
+              type="date"
               name="date_from"
               id="date_from"
               onChange={handleChangeDateFrom}
@@ -134,7 +124,7 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
           <div className="space-y-2 flex-1">
             <Label htmlFor="date_to" className={cn("text-gray-700 dark:text-gray-300", isGold && "text-amber-800 dark:text-amber-300")}>{t("to")}</Label>
             <Input
-              type="datetime-local"
+              type="date"
               name="date_to"
               id="date_to"
               onChange={handleChangeDateTo}

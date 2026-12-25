@@ -9,7 +9,7 @@ vi.mock("next-intl", () => ({
   useTranslations: (namespace?: string) => (key: string) => (namespace ? `${namespace}.${key}` : key),
 }));
 vi.mock("@/contexts/DateRangeContext", () => ({
-  useDateRange: () => ({ dateFrom: "2026-01-01T00:00", dateTo: "2026-01-31T23:59", daysRange: 31 }),
+  useDateRange: () => ({ dateFrom: "2026-01-01", dateTo: "2026-01-31", daysRange: 31 }),
 }));
 vi.mock("@/contexts/UserContext", () => ({ useUser: () => ({ currentUser: null }) }));
 vi.mock("@/hooks/useTravelStats", () => ({ useTravelStats: () => ({ stats: undefined }) }));

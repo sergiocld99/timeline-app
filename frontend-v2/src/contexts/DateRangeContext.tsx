@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { getStartDateFromCurrent, getTodayEndTime } from "@/utils";
-import { parseDateRangeFromSearchParams } from "@/utils/dateRange";
+import { getDefaultDateRange, parseDateRangeFromSearchParams } from "@/utils/dateRange";
 import { getDaysRange } from "@/utils/date";
 
 type DateRangeContextType = {
+  /** Both are YYYY-MM-DD, and the range includes the whole day of each. */
   dateFrom: string;
   dateTo: string;
   daysRange: number;
@@ -32,10 +32,10 @@ const DateRangeProviderInner = ({ children, initialDays = 30 }: DateRangeProvide
   // instead of defaults-then-correct via a post-mount effect (which caused a
   // double fetch + double map/stats animation when dateFrom/dateTo were in the URL).
   const [dateFrom, setDateFrom] = useState(
-    () => parseDateRangeFromSearchParams(searchParams)?.dateFrom ?? getStartDateFromCurrent(initialDays)
+    () => parseDateRangeFromSearchParams(searchParams)?.dateFrom ?? getDefaultDateRange(initialDays).dateFrom
   );
   const [dateTo, setDateTo] = useState(
-    () => parseDateRangeFromSearchParams(searchParams)?.dateTo ?? getTodayEndTime()
+    () => parseDateRangeFromSearchParams(searchParams)?.dateTo ?? getDefaultDateRange(initialDays).dateTo
   );
 
   const updateDateRange = useCallback((newDateFrom: string, newDateTo: string) => {
@@ -44,8 +44,9 @@ const DateRangeProviderInner = ({ children, initialDays = 30 }: DateRangeProvide
   }, []);
 
   const resetDateRange = useCallback(() => {
-    setDateFrom(getStartDateFromCurrent(initialDays));
-    setDateTo(getTodayEndTime());
+    const defaultRange = getDefaultDateRange(initialDays);
+    setDateFrom(defaultRange.dateFrom);
+    setDateTo(defaultRange.dateTo);
   }, [initialDays]);
 
   // Only reacts to subsequent client-side navigations that change the URL's

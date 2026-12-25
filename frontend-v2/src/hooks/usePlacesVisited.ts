@@ -7,17 +7,7 @@ import { useSearchParams } from "next/navigation";
 import StatsService from "@/services/StatsService";
 import { EMPTY_TRAVEL_STATS } from "@/constants";
 import { useUser } from "@/contexts/UserContext";
-
-// Safely add/subtract months to a date to avoid overflow rollover (e.g., May 31 + 1 month -> June 30, not July 1)
-const addMonths = (date: Date, months: number): Date => {
-  const result = new Date(date);
-  const targetMonth = result.getMonth() + months;
-  result.setDate(1); // Set to a safe day first
-  result.setMonth(targetMonth);
-  const maxDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
-  result.setDate(Math.min(date.getDate(), maxDay));
-  return result;
-};
+import { PLACES_MAX_MONTHS, getExplicitRange, getRollingRange } from "@/utils/date/dashboardRange";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -63,50 +53,9 @@ export const usePlacesVisited = () => {
 
   // Calculate current range and previous range based on explicit from/to or offset
   const ranges = useMemo(() => {
-    if (explicitRange) {
-      const currentFromDate = new Date(explicitRange.from);
-      let currentToDate = new Date(explicitRange.to);
+    if (explicitRange) return getExplicitRange(explicitRange.from, explicitRange.to, PLACES_MAX_MONTHS);
 
-      const maxToDate = addMonths(currentFromDate, 12);
-      if (currentToDate > maxToDate) currentToDate = maxToDate;
-
-      // Previous period start and end dates: exactly 1 year prior to current period
-      const prevFromDate = new Date(currentFromDate);
-      prevFromDate.setFullYear(prevFromDate.getFullYear() - 1);
-
-      const prevToDate = new Date(currentToDate);
-      prevToDate.setFullYear(prevToDate.getFullYear() - 1);
-
-      return {
-        currentFrom: currentFromDate.toISOString(),
-        currentTo: currentToDate.toISOString(),
-        prevFrom: prevFromDate.toISOString(),
-        prevTo: prevToDate.toISOString(),
-      };
-    }
-
-    const now = new Date();
-    const currentToDate = addMonths(now, offset);
-
-    // Current period start date: 10 months before shifted 'now', start of month
-    const currentFromDate = new Date(currentToDate);
-    currentFromDate.setDate(1); // Set to 1st first to prevent month overflow
-    currentFromDate.setMonth(currentFromDate.getMonth() - 11);
-    currentFromDate.setHours(0, 0, 0, 0);
-
-    // Previous period start and end dates: exactly 1 year prior to current period
-    const prevFromDate = new Date(currentFromDate);
-    prevFromDate.setFullYear(prevFromDate.getFullYear() - 1);
-
-    const prevToDate = new Date(currentToDate);
-    prevToDate.setFullYear(prevToDate.getFullYear() - 1);
-
-    return {
-      currentFrom: currentFromDate.toISOString(),
-      currentTo: currentToDate.toISOString(),
-      prevFrom: prevFromDate.toISOString(),
-      prevTo: prevToDate.toISOString(),
-    };
+    return getRollingRange(offset, PLACES_MAX_MONTHS);
   }, [explicitRange, offset]);
 
   const { data, isLoading, error } = useQuery({

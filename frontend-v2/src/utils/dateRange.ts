@@ -1,67 +1,39 @@
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const FORM_DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+import { getArgentineCurrentTime } from "@/utils";
 
-export const isValidFormDateTime = (value: string): boolean => {
-  if (!FORM_DATETIME_PATTERN.test(value)) return false;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-  const [datePart, timePart] = value.split("T");
-  const [year, month, day] = datePart.split("-").map(Number);
-  const [hours, minutes] = timePart.split(":").map(Number);
+const toDatePart = (date: Date): string => date.toISOString().slice(0, 10);
 
-  if (month < 1 || month > 12) return false;
-  if (day < 1 || day > 31) return false;
-  if (hours < 0 || hours > 23) return false;
-  if (minutes < 0 || minutes > 59) return false;
+/** True for a YYYY-MM-DD that exists in the calendar. */
+export const isValidDate = (value: string): boolean => {
+  if (!DATE_PATTERN.test(value)) return false;
 
-  const date = new Date(year, month - 1, day, hours, minutes);
-
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day &&
-    date.getHours() === hours &&
-    date.getMinutes() === minutes
-  );
+  const date = new Date(value);
+  return !isNaN(date.getTime()) && toDatePart(date) === value;
 };
 
-/** Build datetime-local value without UTC conversion (toISOString shifts the day). */
-export const toFormDateFromParts = (
-  datePart: string,
-  boundary: "start" | "end"
-): string => {
-  return boundary === "start" ? `${datePart}T00:00` : `${datePart}T23:59`;
+export const addDays = (datePart: string, days: number): string => {
+  const date = new Date(datePart);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toDatePart(date);
 };
 
-export const parseDateParamToFormDate = (
-  value: string,
-  boundary: "start" | "end"
-): string | null => {
-  if (!value) return null;
-
-  if (DATE_ONLY_PATTERN.test(value)) {
-    return toFormDateFromParts(value, boundary);
-  }
-
-  const parsed = new Date(value);
-  if (isNaN(parsed.getTime())) return null;
-
-  const year = parsed.getFullYear();
-  const month = String(parsed.getMonth() + 1).padStart(2, "0");
-  const day = String(parsed.getDate()).padStart(2, "0");
-  const hours = String(parsed.getHours()).padStart(2, "0");
-  const minutes = String(parsed.getMinutes()).padStart(2, "0");
-
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
+/** The last `days` days up to today, by the Argentina calendar. */
+export const getDefaultDateRange = (days: number): { dateFrom: string; dateTo: string } => {
+  const today = toDatePart(getArgentineCurrentTime());
+  return { dateFrom: addDays(today, -days), dateTo: today };
 };
 
-export const toUrlDateParam = (formDate: string): string => {
-  return formDate.slice(0, 10);
+/** Adds the range to a backend URL, from the first to the last minute of its days. */
+export const appendDateRange = (url: URL, dateFrom?: string, dateTo?: string) => {
+  if (dateFrom) url.searchParams.append("dateFrom", `${dateFrom}T00:00`);
+  if (dateTo) url.searchParams.append("dateTo", `${dateTo}T23:59`);
 };
 
 export const buildDateRangeSearch = (dateFrom: string, dateTo: string): string => {
   const params = new URLSearchParams();
-  params.set("dateFrom", toUrlDateParam(dateFrom));
-  params.set("dateTo", toUrlDateParam(dateTo));
+  params.set("dateFrom", dateFrom);
+  params.set("dateTo", dateTo);
   return params.toString();
 };
 
@@ -81,16 +53,11 @@ export const getMonthDateRangeSearch = (yearMonth: string): string => {
 export const parseDateRangeFromSearchParams = (
   searchParams: URLSearchParams | Readonly<URLSearchParams>
 ): { dateFrom: string; dateTo: string } | null => {
-  const fromParam = searchParams.get("dateFrom");
-  const toParam = searchParams.get("dateTo");
+  // Only the date counts: a link that also brings a time still opens whole days.
+  const dateFrom = searchParams.get("dateFrom")?.slice(0, 10) ?? "";
+  const dateTo = searchParams.get("dateTo")?.slice(0, 10) ?? "";
 
-  if (!fromParam || !toParam) return null;
-
-  const dateFrom = parseDateParamToFormDate(fromParam, "start");
-  const dateTo = parseDateParamToFormDate(toParam, "end");
-
-  if (!dateFrom || !dateTo) return null;
-  if (new Date(dateFrom) > new Date(dateTo)) return null;
+  if (!isValidDate(dateFrom) || !isValidDate(dateTo) || dateFrom > dateTo) return null;
 
   return { dateFrom, dateTo };
 };
