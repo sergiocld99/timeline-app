@@ -1,11 +1,15 @@
 "use client";
 
+import type { StatsView } from "@/types/stats";
 import type { RouteDirection } from "@/types/travel";
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import BackAction from "@/components/buttons/BackAction";
+import BarViewBtn from "@/components/buttons/BarViewBtn";
+import LineViewBtn from "@/components/buttons/LineViewBtn";
+import RouteBarStats from "@/components/charts/RouteBarStats";
 import TravelLineStats from "@/components/charts/TravelLineStats";
 import RouteDirectionSelector from "@/components/selectors/RouteDirectionSelector";
 import TravelTable from "@/components/tables/TravelTable";
@@ -31,6 +35,7 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
   const { travels: travelsData, error, loading, retry } = useTravels({ locBetween: `${locationAId},${locationBId}` });
   const { travels, stats } = travelsData;
   const [direction, setDirection] = useState<RouteDirection>("all");
+  const [statsView, setStatsView] = useState<StatsView>("line");
   // Memoized: useTravelFilter clears its filter whenever this array changes.
   const directionTravels = useMemo(
     () => filterByDirection(travels, locationAId, direction),
@@ -69,8 +74,13 @@ const RouteViewer = ({ locationAId, locationBId }: Props) => {
             value={direction}
             onValueChange={setDirection}
           />
-          <div className="hidden lg:block flex-1 min-w-0 min-h-[350px]">
-            {isChartReady && <TravelLineStats travels={filteredTravels} onFilter={onFilter} />}
+          <div className="hidden lg:block relative flex-1 min-w-0 min-h-[350px]">
+            <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
+              <LineViewBtn handleClick={() => setStatsView("line")} isActive={statsView === "line"} />
+              <BarViewBtn handleClick={() => setStatsView("bar")} isActive={statsView === "bar"} />
+            </div>
+            {isChartReady && statsView === "line" && <TravelLineStats travels={filteredTravels} onFilter={onFilter} />}
+            {isChartReady && statsView === "bar" && <RouteBarStats travels={filteredTravels} onFilter={onFilter} />}
           </div>
         </div>
         <TravelTable

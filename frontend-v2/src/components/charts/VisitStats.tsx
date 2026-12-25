@@ -3,7 +3,6 @@
 import type { ChartData, ChartSource } from "@/types/chart";
 import type { Visit } from "@/types/visit";;
 import type { FilteringData } from "@/types/stats";
-import type { ChartConfig } from "../ui/chart";
 
 import { BarChart } from "recharts";
 import { Bar, CartesianGrid, Cell, XAxis } from "recharts";
@@ -12,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { daysOfWeek } from "@/constants";
 import { convertToArgentineTime } from "@/utils";
 import { buildChartConfig, cleanUnusedBorders, getChartHours, roundChartValue, useChartValue, useDefaultValues } from "@/utils/chart";
+import { buildWeekdayChartConfig } from "@/utils/chart/weekday";
 import { translateDay } from "@/utils/date";
 
 import { calculateBestLocations } from "../analysis/visit";
@@ -94,14 +94,6 @@ const buildHourlyByWeekdayChartData = (visits: Visit[]): WeekdayHourChartRow[] =
   });
 
   return cleanUnusedBorders(chartData)
-}
-
-const buildWeekdayChartConfig = (t: ReturnType<typeof useTranslations>): ChartConfig => {
-  const colorVars = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6", "--chart-7"]
-
-  return Object.fromEntries(
-    daysOfWeek.map((day, i) => [day, { label: translateDay(day, t), color: `var(${colorVars[i]})` }])
-  ) satisfies ChartConfig
 }
 
 const buildActiveDaysBars = (visits: Visit[]) => {
