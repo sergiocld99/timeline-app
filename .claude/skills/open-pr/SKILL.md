@@ -14,8 +14,8 @@ ambiguous (see below).
 
 ## Preconditions
 
-- Must be on a feature branch, not `main`/`master`. Refuse (and tell the user why) if HEAD is
-  on the base branch.
+- Must be on a feature branch, not `main`/`master` or `release/*`. Refuse (and tell the user
+  why) if HEAD is on the base branch.
 - The branch's commits should already exist locally. If `git status` shows uncommitted changes,
   stop and ask the user whether/how to commit them first — don't guess a commit message for
   unrelated work and don't fold it silently into the PR.
@@ -24,12 +24,15 @@ ambiguous (see below).
 
 ## Steps
 
-1. **Determine the base branch.** Default `main`. Only ask if it's genuinely unclear (e.g. the
-   branch was clearly forked from something else).
+1. **Determine the base branch.** Default: the open release branch
+   (`git ls-remote --heads origin 'release/*'`; see "Release branches" in the root `CLAUDE.md`).
+   - Urgent fix for the published version: `main`.
+   - Stacked PR: the branch of the PR below it.
+   - No release branch, or more than one: ask the user. Don't create or pick one silently.
 
 2. **Push.** `git push -u origin <branch>` (first push) or `git push` (already tracking).
 
-3. **Pick the milestone.**
+3. **Pick the milestone.** It must match the version of the release branch the PR ends up in.
    - Read `CHANGELOG.md`. The current milestone is the topmost `## vX.Y.Z` heading with **no**
      trailing date (dated ones are already released — see `changelog-cod`'s rule for the exact
      heading format).
@@ -38,8 +41,8 @@ ambiguous (see below).
      open GitHub milestone via `gh api repos/{owner}/{repo}/milestones --jq '.[].title'` (title
      is just the version, e.g. `0.10.0`).
    - If it's **18 or above**: this milestone is considered full. Don't silently bump the version
-     or create a new GitHub milestone — ask the user whether to open the PR against the next
-     milestone (and whether that milestone already exists on GitHub or needs creating).
+     or create a new release branch or GitHub milestone — ask the user whether to close the
+     release first or still include this PR in it.
 
 4. **Build the PR title and body.**
    - Title: a conventional-commit-style one-liner summarizing the change (matches the style of

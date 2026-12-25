@@ -30,8 +30,9 @@ compute for that PR.
    ```
    `NUM_ARR` is every integer in the last line of `git diff --stat` (files changed, insertions,
    deletions — deletions may be absent). `SIZE` is `floor(sqrt(files × insertions × deletions))`.
-   This must be run against the same base the PR actually targets (normally `main`), using
-   `origin/<base>` so it matches what CI sees — fetch first if local remote-tracking refs are stale.
+   This must be run against the same base the PR actually targets (normally the open
+   `release/X.Y.Z` branch), using `origin/<base>` so it matches what CI sees — fetch first if local
+   remote-tracking refs are stale.
 
 2. **Threshold** — if `SIZE < 100`, the PR is considered too small to log. **Do not touch
    `CHANGELOG.md`.** Report the computed size and stop.
@@ -80,7 +81,7 @@ compute for that PR.
 
 ## Steps to execute
 
-1. Determine the base branch (default `main`; ask only if the PR clearly targets something else).
+1. Determine the base branch: the one the PR targets (`gh pr view --json baseRefName`).
 2. `git fetch origin <base> --quiet` to make sure `origin/<base>` is current.
 3. Run the exact `STATS`/`NUM_ARR`/`PRODUCT`/`SIZE` snippet from the rule above against
    `origin/<base>...HEAD`.
@@ -102,9 +103,11 @@ compute for that PR.
 
 - If there are multiple undated `## v` headings (shouldn't normally happen), use the topmost one
   and flag it to the user rather than guessing silently.
+- If every heading has a date, the release has no section yet: add `## vX.Y.Z` above the first one,
+  with the version of the PR's release branch.
 - If the milestone section has no existing `CODn-XXX` entries yet, `max_existing_XXX` is `0`
   (i.e. the new entry starts at `step`, zero-padded).
 - Never run this against uncommitted/unpushed changes only — the size calc reads `origin/<base>`,
   so make sure the branch's commits are pushed first (or diff will be against a stale/missing ref).
-- This skill only ever appends one line to `CHANGELOG.md`. It never edits or reorders any other
-  content in the file, and never touches any other file.
+- This skill only ever appends one line to `CHANGELOG.md` (plus the heading of a new release). It
+  never edits or reorders any other content in the file, and never touches any other file.
