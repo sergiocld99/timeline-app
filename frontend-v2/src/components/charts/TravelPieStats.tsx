@@ -3,6 +3,7 @@
 import type { ChartConfig } from "@/components/ui/chart"
 import type { FilteringData, StatByModeChartData } from "@/types/stats"
 import type { Travel } from "@/types/travel";
+import type { PieSectorDataItem } from "recharts";
 
 import { BadgeQuestionMarkIcon, BusIcon, CarIcon, CarTaxiFrontIcon, PersonStandingIcon, RocketIcon, ShipIcon, TrainIcon } from "lucide-react";
 import { Label, Pie, PieChart } from 'recharts';
@@ -56,7 +57,7 @@ const TravelPieStats = ({ travels, onFilter }: Props) => {
   const t = useTranslations("Charts");
   const stats = calculateStatsByMode(travels);
 
-  const handleSliceClick = (data: StatByModeChartData) => onFilter?.({ type: 'mode', value: data.modeOfTransport })
+  const handleSliceClick = ({ payload }: PieSectorDataItem) => onFilter?.({ type: 'mode', value: payload.modeOfTransport })
 
   const chartConfig = {
     modeOfTransport: {
