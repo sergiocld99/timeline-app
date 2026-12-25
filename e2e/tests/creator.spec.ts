@@ -83,7 +83,7 @@ test('can create and delete travel', async ({ page }) => {
 
   // Filter by date range
   await waitForHydration(page);
-  await fillRange(page, '2099-08-01T00:00', '2099-08-31T23:59');
+  await fillRange(page, '2099-08-01', '2099-08-31');
 
   // Wait for the filtered travels list to load
   const filterPromise = page.waitForResponse(response =>

@@ -6,7 +6,7 @@ import useTravels from "@/hooks/useTravels";
 const { travelServiceMock, dateRange, user } = vi.hoisted(() => ({
   travelServiceMock: { getAll: vi.fn(), update: vi.fn(), delete: vi.fn() },
   // Stable object identities: useTravels' refetch callback depends on them.
-  dateRange: { dateFrom: "2026-01-01T00:00", dateTo: "2026-01-31T20:59" },
+  dateRange: { dateFrom: "2026-01-01", dateTo: "2026-01-31" },
   user: { currentUser: { userId: 2 }, loading: false, error: null as unknown, reloadUser: vi.fn() },
 }));
 
@@ -43,8 +43,8 @@ describe("useTravels modeOfTransport filter", () => {
 
     expect(travelServiceMock.getAll).toHaveBeenCalledTimes(1);
     expect(travelServiceMock.getAll).toHaveBeenCalledWith(expect.objectContaining({
-      dateFrom: "2026-01-01T00:00",
-      dateTo: "2026-01-31T20:59",
+      dateFrom: "2026-01-01",
+      dateTo: "2026-01-31",
       modeOfTransport: "bus",
       includeByLine: true,
       userId: 2,

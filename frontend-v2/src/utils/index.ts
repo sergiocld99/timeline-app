@@ -56,19 +56,6 @@ export const getTimeFromCurrent = (hoursBefore: number) => {
   return convertToFormDate(date);
 }
 
-export const getStartDateFromCurrent = (daysBefore: number) => {
-  const date = getArgentineCurrentTime();
-  date.setDate(date.getDate() - daysBefore - 1)
-  date.setHours(21,0,0,0)
-  return convertToFormDate(date);
-} 
-
-export const getTodayEndTime = () => {
-  const date = getArgentineCurrentTime();
-  date.setHours(20,59,59,0)
-  return convertToFormDate(date);
-}
-
 export const getFixedPercentage = (percentage: number) => {
   return `${percentage.toFixed(percentage < 9.95 ? 1 : 0)}%`
 }

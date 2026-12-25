@@ -8,6 +8,7 @@
 - COD17-008: Bump Node.js from 22 to 24 (#156) [140]
 - COD17-010: Assign travels and visits to their literal Argentina day (#161) [267]
 - COD17-016: Use whole Argentina days and a shared 11-month limit in the dashboard (#162) [834]
+- COD17-020: Use whole days in the date range selector (#169) [530]
 
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
