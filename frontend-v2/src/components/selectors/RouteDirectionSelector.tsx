@@ -29,7 +29,7 @@ const RouteDirectionSelector = ({ travels, locationAId, names: [nameA, nameB], v
   ];
 
   return (
-    <div role="group" aria-label={t("direction")} className="flex flex-col gap-3 lg:w-96 lg:shrink-0">
+    <div role="group" aria-label={t("direction")} className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
       {options.map(({ direction, label, Icon }) => {
         const { count, averageDuration, averageDistance } = summarizeTravels(filterByDirection(travels, locationAId, direction));
 
