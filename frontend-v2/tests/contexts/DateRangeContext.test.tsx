@@ -26,7 +26,7 @@ const goTo = (pathname: string, search = "") => {
 const text = (id: string) => screen.getByTestId(id).textContent;
 
 const RANGE = "dateFrom=2025-02-01&dateTo=2025-03-31";
-const EXPECTED = "2025-02-01T00:00 2025-03-31T23:59";
+const EXPECTED = "2025-02-01 2025-03-31";
 
 beforeEach(() => goTo("/"));
 afterEach(cleanup);

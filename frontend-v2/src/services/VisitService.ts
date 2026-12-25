@@ -3,6 +3,7 @@ import type { Visit } from "@/types/visit";;
 import axios from "axios";
 
 import { backendBaseUrl } from "@/constants";
+import { appendDateRange } from "@/utils/dateRange";
 
 const baseUrl = `${backendBaseUrl}/visits`;
 
@@ -16,8 +17,7 @@ class VisitService {
 
   static async getAll(dateFrom?: string, dateTo?: string, userId?: number) {
     const url = new URL(baseUrl)
-    if (dateFrom) url.searchParams.append("dateFrom", dateFrom)
-    if (dateTo) url.searchParams.append("dateTo", dateTo)
+    appendDateRange(url, dateFrom, dateTo);
     if (userId) url.searchParams.append("userId", userId.toString())
 
     try {

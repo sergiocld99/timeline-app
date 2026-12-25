@@ -3,6 +3,7 @@ import type { DestinationSuggestion, Travel, TravelsData, TravelFindResult, Trav
 import axios from 'axios';
 
 import { backendBaseUrl } from '@/constants';
+import { appendDateRange } from '@/utils/dateRange';
 
 const baseUrl = `${backendBaseUrl}/travels`;
 
@@ -38,8 +39,7 @@ class TravelService {
   static async getAll({ dateFrom, dateTo, crossIds, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }: FetchCustomParams): Promise<TravelsData> {
     const correctBaseUrl = crossIds ? `${baseUrl}/v2` : baseUrl
     const url = new URL(correctBaseUrl)
-    if (dateFrom) url.searchParams.append("dateFrom", dateFrom);
-    if (dateTo) url.searchParams.append("dateTo", dateTo);
+    appendDateRange(url, dateFrom, dateTo);
     if (sortingField) url.searchParams.append("sortingField", sortingField);
     if (userId) url.searchParams.append("userId", userId.toString());
     if (locFrom) url.searchParams.append("locFrom", locFrom);
@@ -93,8 +93,7 @@ class TravelService {
   static async exportCsv(dateFrom?: string, dateTo?: string, userId?: number) {
     try {
       const url = new URL(`${baseUrl}/export/csv`);
-      if (dateFrom) url.searchParams.append("dateFrom", dateFrom);
-      if (dateTo) url.searchParams.append("dateTo", dateTo);
+      appendDateRange(url, dateFrom, dateTo);
       if (userId) url.searchParams.append("userId", userId.toString());
 
       const response = await axios.get(url.toString(), {
@@ -108,8 +107,8 @@ class TravelService {
       link.href = downloadUrl;
 
       // Generate filename from date range
-      const fromLabel = dateFrom ? dateFrom.split('T')[0] : 'all';
-      const toLabel = dateTo ? dateTo.split('T')[0] : 'all';
+      const fromLabel = dateFrom ?? 'all';
+      const toLabel = dateTo ?? 'all';
       link.download = `travels_${fromLabel}_${toLabel}.csv`;
 
       document.body.appendChild(link);

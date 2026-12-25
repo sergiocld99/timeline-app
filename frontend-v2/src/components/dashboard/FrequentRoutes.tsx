@@ -29,7 +29,7 @@ const FrequentRoutes = ({ topRoutes, currentFrom, currentTo }: Props) => {
 
     return (
       <Link
-        href={`/travels/between/${locationIds.join("/")}?${buildDateRangeSearch(currentFrom, currentTo)}`}
+        href={`/travels/between/${locationIds.join("/")}?${buildDateRangeSearch(currentFrom.slice(0, 10), currentTo.slice(0, 10))}`}
         title={t("viewRouteTravels")}
         className="text-[#f0f0f8] underline decoration-dotted underline-offset-4 hover:text-[#b847ff]"
       >

@@ -40,9 +40,7 @@ export const getMaxDateTo = (from: string, maxMonths: number) => {
 };
 
 /** Dashboard link that keeps a page's range, or its default range when the dashboard cannot show it whole. */
-export const buildDashboardHref = (dateFrom: string, dateTo: string) => {
-  const from = dateFrom.slice(0, 10);
-  const to = dateTo.slice(0, 10);
+export const buildDashboardHref = (from: string, to: string) => {
   if (to > getMaxDateTo(from, DASHBOARD_MAX_MONTHS)) return "/";
 
   return `/?${new URLSearchParams({ from, to })}`;
