@@ -9,7 +9,7 @@
 - COD17-010: Assign travels and visits to their literal Argentina day (#161) [267]
 - COD17-016: Use whole Argentina days and a shared 11-month limit in the dashboard (#162) [834]
 - COD17-024: Open the travels of a frequent route from the dashboard (#164) [1233]
-- COD17-025: Add a bar chart by hour and weekday to the route page (#167) [147]
+- COD17-025: Add a bar chart by hour and weekday to the route page (#167) [132]
 
 ## v0.16.0
 - COD16-005: Add bus lines explorer with opt-in by-line stats (#140) [584]
