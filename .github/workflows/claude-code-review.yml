@@ -53,10 +53,14 @@ jobs:
             Revisa este pull request. El código ya está en el directorio actual; usa `gh pr view` y
             `gh pr diff` para ver la descripción y los cambios, y lee los archivos que necesites.
 
+            Concéntrate en los archivos productivos: código, tests, dependencias, Docker y workflows.
+            No revises ni comentes los archivos `.md` (documentación, CLAUDE.md, skills, changelog),
+            tampoco para señalar que están fuera del alcance del PR.
+
             Busca solo problemas reales introducidos por el PR:
             - Bugs o regresiones.
             - Incumplimientos de las reglas de CLAUDE.md.
-            - Archivos modificados que no hacen falta para el objetivo del PR.
+            - Archivos productivos modificados que no hacen falta para el objetivo del PR.
 
             Verifica cada problema en el código antes de reportarlo. Ignora detalles de estilo,
             preferencias personales y todo lo que ya cubren el linter o los tests.
