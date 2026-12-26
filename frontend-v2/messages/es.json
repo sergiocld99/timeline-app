@@ -87,7 +87,19 @@
     "summary": {
       "placesVisited": "Visitaste",
       "coordinates": "Centro",
-      "mostActiveDay": "Día más activo"
+      "mostActiveDay": "Día más activo",
+      "longestTravel": "Viaje más largo",
+      "stalestPlace": "Más tiempo sin volver",
+      "daysAgo": "{count, plural, =0 {hoy} =1 {ayer} other {hace # días}}",
+      "inDays": "en {count, plural, =1 {# día} other {# días}}",
+      "allIn": "{count, plural, =1 {en {name}} other {todos en {name}}}",
+      "nearestPlace": "cerca de {name}, a {distance} km",
+      "jurisdictions": {
+        "capital": "CABA",
+        "buenosAires": "Provincia",
+        "uruguay": "Uruguay",
+        "others": "Otros"
+      }
     },
     "details": "Detalles",
     "zip": "CP",

@@ -12,7 +12,7 @@ export const getHoursAndMinutes = (totalMinutes: number) => {
     return `${hours}h`
   }
 
-  return `${hours}h ${minutes}m`;
+  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
 }
 
 export const extractTime = (dateTime: string) => {
