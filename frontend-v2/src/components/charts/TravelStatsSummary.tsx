@@ -77,6 +77,9 @@ const TravelStatsSummary = ({ travels, initialStats }: Props) => {
 
   const stalestPlace = useMemo(() => findStalestPlace(travels), [travels]);
   const longestTravel = findLongestTravel(travels);
+  // Highlights that compare days or travels say nothing when there is only one of them.
+  const hasSeveralDays = new Set(travels.map(({ startTime }) => startTime.split('T')[0])).size > 1;
+  const hasSeveralTravels = travels.length > 1;
 
   const renderCenter = ({ averageLatitude, averageLongitude }: TravelStats) => {
     const nearest = findNearestPlace(averageLatitude, averageLongitude, travels);
@@ -118,7 +121,7 @@ const TravelStatsSummary = ({ travels, initialStats }: Props) => {
       <div className="flex items-baseline gap-1">
         <span className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">{t("summary.placesVisited")}</span>
         <span className="font-medium text-gray-900 dark:text-white">{t("footer.placesCount", { count })}</span>
-        <span className={DETAIL_CLASS}>{t("summary.inDays", { count: daysRange })}</span>
+        {daysRange > 1 && <span className={DETAIL_CLASS}>{t("summary.inDays", { count: daysRange })}</span>}
         <span className={cn(DETAIL_CLASS, "ml-4")}>
           {groupPlacesByJurisdiction(zipcodes, travels).map(renderJurisdiction)}
         </span>
@@ -183,9 +186,9 @@ const TravelStatsSummary = ({ travels, initialStats }: Props) => {
   const items: CarouselItem[] = [];
   if (placesVisited?.count) items.push({ key: "places", label: t("summary.placesVisited"), content: renderPlacesCount(placesVisited) });
   if (stats?.averageLatitude) items.push({ key: "center", label: t("summary.coordinates"), content: renderCenter(stats) });
-  if (longestTravel) items.push({ key: "longest", label: t("summary.longestTravel"), content: renderLongestTravel(longestTravel) });
-  if (mostActiveDay) items.push({ key: "day", label: t("summary.mostActiveDay"), content: renderMostActiveDay(mostActiveDay) });
-  if (stalestPlace) items.push({ key: "stalest", label: t("summary.stalestPlace"), content: renderStalestPlace(stalestPlace) });
+  if (longestTravel && hasSeveralTravels) items.push({ key: "longest", label: t("summary.longestTravel"), content: renderLongestTravel(longestTravel) });
+  if (mostActiveDay && hasSeveralDays) items.push({ key: "day", label: t("summary.mostActiveDay"), content: renderMostActiveDay(mostActiveDay) });
+  if (stalestPlace && hasSeveralDays) items.push({ key: "stalest", label: t("summary.stalestPlace"), content: renderStalestPlace(stalestPlace) });
 
   return <VerticalCarousel items={items} />;
 };
