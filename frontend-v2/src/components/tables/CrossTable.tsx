@@ -63,7 +63,7 @@ const CrossTable = ({ data, deleteFn, isMobile = false }: Props) => {
           <TableBody>
             {data.map((item) => (
               <TableRow key={item._id} className="border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
-                <TableCell className="font-medium text-gray-900 dark:text-white">{item.name}</TableCell>
+                <TableCell className="font-medium text-gray-900 dark:text-white whitespace-normal break-words">{item.name}</TableCell>
                 {!isMobile && renderCell(item.latitude.toFixed(4))}
                 {!isMobile && renderCell(item.longitude.toFixed(4))}
                 <TableCell>
