@@ -1,5 +1,7 @@
+import type { Jurisdiction } from "@/constants/jurisdictions"
+
 export type JurisdictionPlaces = {
-  key: 'capital' | 'buenosAires' | 'uruguay' | 'others';
+  key: Jurisdiction["key"] | "others";
   // "<zipcode> - <name>" of each visited place.
   places: string[];
 }

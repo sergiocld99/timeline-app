@@ -2,14 +2,8 @@ import type { Location } from "@/types/location";
 import type { JurisdictionPlaces, NearestPlace, StalePlace } from "@/types/place";
 import type { Travel } from "@/types/travel";
 
+import { JURISDICTIONS, getJurisdiction } from "@/constants/jurisdictions";
 import { roundDecimals } from "@/utils/numbers";
-
-// Zipcode prefixes, matching the category cards of the Locations page.
-const JURISDICTIONS = [
-  { prefix: "C", key: "capital" },
-  { prefix: "B", key: "buenosAires" },
-  { prefix: "U", key: "uruguay" },
-] as const;
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -28,7 +22,7 @@ export const groupPlacesByJurisdiction = (zipcodes: string[], travels: Travel[])
   const groups = new Map<JurisdictionPlaces["key"], string[]>([...JURISDICTIONS.map(({ key }) => key), "others" as const].map(key => [key, []]));
 
   [...zipcodes].sort().forEach(zipcode => {
-    const key = JURISDICTIONS.find(({ prefix }) => zipcode?.toUpperCase().startsWith(prefix))?.key ?? "others";
+    const key = getJurisdiction(zipcode)?.key ?? "others";
     groups.get(key)?.push([zipcode, names.get(zipcode)].filter(Boolean).join(" - "));
   });
 
