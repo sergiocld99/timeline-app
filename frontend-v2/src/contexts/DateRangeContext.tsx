@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { getDefaultDateRange, parseDateRangeFromSearchParams } from "@/utils/dateRange";
+import { getDefaultDateRange, getMonthWeekRange, parseDateRangeFromSearchParams } from "@/utils/dateRange";
 import { getDaysRange } from "@/utils/date";
 
 type DateRangeContextType = {
@@ -13,7 +13,10 @@ type DateRangeContextType = {
   dateFrom: string;
   dateTo: string;
   daysRange: number;
-  updateDateRange: (dateFrom: string, dateTo: string) => void;
+  /** True while the range is a fixed week of the month chosen with the week toggle. */
+  isWeekMode: boolean;
+  /** Turns the week mode off unless `weekMode` is true. */
+  updateDateRange: (dateFrom: string, dateTo: string, weekMode?: boolean) => void;
   resetDateRange: () => void;
 }
 
@@ -38,15 +41,19 @@ const DateRangeProviderInner = ({ children, initialDays = 30 }: DateRangeProvide
     () => parseDateRangeFromSearchParams(searchParams)?.dateTo ?? getDefaultDateRange(initialDays).dateTo
   );
 
-  const updateDateRange = useCallback((newDateFrom: string, newDateTo: string) => {
+  const [isWeekToggleOn, setIsWeekToggleOn] = useState(false);
+
+  const updateDateRange = useCallback((newDateFrom: string, newDateTo: string, weekMode = false) => {
     setDateFrom(newDateFrom);
     setDateTo(newDateTo);
+    setIsWeekToggleOn(weekMode);
   }, []);
 
   const resetDateRange = useCallback(() => {
     const defaultRange = getDefaultDateRange(initialDays);
     setDateFrom(defaultRange.dateFrom);
     setDateTo(defaultRange.dateTo);
+    setIsWeekToggleOn(false);
   }, [initialDays]);
 
   // Only reacts to subsequent client-side navigations that change the URL's
@@ -61,8 +68,12 @@ const DateRangeProviderInner = ({ children, initialDays = 30 }: DateRangeProvide
 
   const daysRange = useMemo(() => getDaysRange(dateFrom, dateTo), [dateFrom, dateTo]);
 
+  // A link can change the range without the toggle, so the range must still be a week.
+  const week = getMonthWeekRange(dateTo);
+  const isWeekMode = isWeekToggleOn && week.dateFrom === dateFrom && week.dateTo === dateTo;
+
   return (
-    <DateRangeContext.Provider value={{ dateFrom, dateTo, daysRange, updateDateRange, resetDateRange }}>
+    <DateRangeContext.Provider value={{ dateFrom, dateTo, daysRange, isWeekMode, updateDateRange, resetDateRange }}>
       {children}
     </DateRangeContext.Provider>
   );
