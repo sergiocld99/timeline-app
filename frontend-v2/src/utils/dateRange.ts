@@ -49,10 +49,11 @@ export const appendDateRange = (url: URL, dateFrom?: string, dateTo?: string) =>
   if (dateTo) url.searchParams.append("dateTo", `${dateTo}T23:59`);
 };
 
+/** Takes dates with or without a time: only the day goes in the link. */
 export const buildDateRangeSearch = (dateFrom: string, dateTo: string): string => {
   const params = new URLSearchParams();
-  params.set("dateFrom", dateFrom);
-  params.set("dateTo", dateTo);
+  params.set("dateFrom", dateFrom.slice(0, 10));
+  params.set("dateTo", dateTo.slice(0, 10));
   return params.toString();
 };
 
