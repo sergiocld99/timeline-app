@@ -1,7 +1,8 @@
 "use client";
 
 import type { CarouselItem } from "@/types/carousel";
-import type { JurisdictionPlaces, PlacesVisited, StalePlace, Travel, TravelStats } from "@/types/travel";
+import type { JurisdictionPlaces, StalePlace } from "@/types/place";
+import type { PlacesVisited, Travel, TravelStats } from "@/types/travel";
 
 import { CalendarSearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";

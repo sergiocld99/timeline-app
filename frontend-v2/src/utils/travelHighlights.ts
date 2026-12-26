@@ -1,5 +1,6 @@
 import type { Location } from "@/types/location";
-import type { JurisdictionPlaces, NearestPlace, StalePlace, Travel } from "@/types/travel";
+import type { JurisdictionPlaces, NearestPlace, StalePlace } from "@/types/place";
+import type { Travel } from "@/types/travel";
 
 import { roundDecimals } from "@/utils/numbers";
 
