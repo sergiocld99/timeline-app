@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { usePathname } from "@/i18n/routing";
 import { useDateRange } from "@/contexts/DateRangeContext";
-import { addDays, clearDateRangeFromUrl, getMonthWeekRange, isValidDate, replaceDateRangeInUrl } from "@/utils/dateRange";
+import { addDays, clearDateRangeFromUrl, getMonthWeekRange, hasOwnDateRange, isValidDate, replaceDateRangeInUrl } from "@/utils/dateRange";
 
 import ApplyButton from "../buttons/ApplyButton";
 import NextMonthBtn from "../buttons/NextMonthBtn";
@@ -19,7 +19,7 @@ import PreviousWeekBtn from "../buttons/PreviousWeekBtn";
 import PurgeDateRangeBtn from "../buttons/PurgeDateRangeBtn";
 import WeekRangeBtn from "../buttons/WeekRangeBtn";
 
-const DATE_RANGE_PATHS = new Set(["/travels"]);
+const hasDateRangeInUrl = (pathname: string) => pathname === "/travels" || hasOwnDateRange(pathname);
 
 type Props = {
   isGold?: boolean;
@@ -38,7 +38,7 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
   const isApplyDisabled = isDateFromInvalid || isDateToInvalid || isInvalidRange;
 
   const syncDateRangeToUrl = (from: string, to: string) => {
-    if (!DATE_RANGE_PATHS.has(pathname)) return;
+    if (!hasDateRangeInUrl(pathname)) return;
     replaceDateRangeInUrl(from, to);
   };
 
@@ -99,7 +99,7 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
 
   const handlePurge = () => {
     resetDateRange();
-    if (DATE_RANGE_PATHS.has(pathname)) clearDateRangeFromUrl();
+    if (hasDateRangeInUrl(pathname)) clearDateRangeFromUrl();
   };
 
   return (

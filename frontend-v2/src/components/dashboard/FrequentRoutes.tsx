@@ -6,19 +6,37 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { ACCENT4 } from "@/constants/colors";
+import { Link } from "@/i18n/routing";
+import { buildDateRangeSearch } from "@/utils/dateRange";
 
 type Props = {
   topRoutes: TopRoute[];
+  currentFrom?: string;
+  currentTo?: string;
 };
 
 const routeColors = [ACCENT4, "#a347ff", "#8d47ff", "#7647ff", "#6047ff"];
 
-const FrequentRoutes = ({ topRoutes }: Props) => {
+const FrequentRoutes = ({ topRoutes, currentFrom, currentTo }: Props) => {
   const t = useTranslations("Dashboard");
 
   const maxRouteCount = useMemo(() => {
     return Math.max(...topRoutes.map(r => r.count), 1);
   }, [topRoutes]);
+
+  const renderName = ({ route, locationIds }: TopRoute) => {
+    if (!locationIds || !currentFrom || !currentTo) return <span className="text-[#f0f0f8]">{route}</span>;
+
+    return (
+      <Link
+        href={`/travels/between/${locationIds.join("/")}?${buildDateRangeSearch(currentFrom, currentTo)}`}
+        title={t("viewRouteTravels")}
+        className="text-[#f0f0f8] underline decoration-dotted underline-offset-4 hover:text-[#b847ff]"
+      >
+        {route}
+      </Link>
+    );
+  };
 
   return (
     <div className="bg-[#111118] border border-[#2a2a3a] rounded-sm p-7 relative overflow-hidden before:absolute before:top-0 before:left-0 before:w-[3px] before:h-full before:bg-[#b847ff] animate-in duration-700 delay-600">
@@ -30,7 +48,7 @@ const FrequentRoutes = ({ topRoutes }: Props) => {
         {topRoutes.map((route, i) => (
           <div key={i} className="flex flex-col gap-2">
             <div className="flex justify-between items-center font-['Space_Mono'] text-[0.65rem]">
-              <span className="text-[#f0f0f8]">{route.route}</span>
+              {renderName(route)}
               <span className="font-bold" style={{ color: routeColors[i], fontSize: '0.8rem' }}>{route.count}</span>
             </div>
             <div className="h-[6px] bg-[#2a2a3a] rounded-full overflow-hidden">

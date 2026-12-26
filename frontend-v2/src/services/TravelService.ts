@@ -14,6 +14,7 @@ type FetchCustomParams = {
   sortingField?: string,
   locFrom?: string,
   locTo?: string,
+  locBetween?: string,
   modeOfTransport?: string,
   includeByLine?: boolean,
   userId?: number
@@ -35,7 +36,7 @@ class TravelService {
     }
   }
 
-  static async getAll({ dateFrom, dateTo, crossIds, sortingField, userId, locFrom, locTo, modeOfTransport, includeByLine }: FetchCustomParams): Promise<TravelsData> {
+  static async getAll({ dateFrom, dateTo, crossIds, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }: FetchCustomParams): Promise<TravelsData> {
     const correctBaseUrl = crossIds ? `${baseUrl}/v2` : baseUrl
     const url = new URL(correctBaseUrl)
     appendDateRange(url, dateFrom, dateTo);
@@ -43,6 +44,7 @@ class TravelService {
     if (userId) url.searchParams.append("userId", userId.toString());
     if (locFrom) url.searchParams.append("locFrom", locFrom);
     if (locTo) url.searchParams.append("locTo", locTo);
+    if (locBetween) url.searchParams.append("locBetween", locBetween);
     if (modeOfTransport) url.searchParams.append("modeOfTransport", modeOfTransport);
     if (includeByLine) url.searchParams.append("includeByLine", "true");
 

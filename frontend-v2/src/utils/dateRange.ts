@@ -2,6 +2,9 @@ import { getArgentineCurrentTime } from "@/utils";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Pages whose date range lives in the URL but must not change the app-wide one. */
+export const hasOwnDateRange = (pathname: string): boolean => pathname.startsWith("/travels/between/");
+
 const toDatePart = (date: Date): string => date.toISOString().slice(0, 10);
 
 /** True for a YYYY-MM-DD that exists in the calendar. */
@@ -46,10 +49,11 @@ export const appendDateRange = (url: URL, dateFrom?: string, dateTo?: string) =>
   if (dateTo) url.searchParams.append("dateTo", `${dateTo}T23:59`);
 };
 
+/** Takes dates with or without a time: only the day goes in the link. */
 export const buildDateRangeSearch = (dateFrom: string, dateTo: string): string => {
   const params = new URLSearchParams();
-  params.set("dateFrom", dateFrom);
-  params.set("dateTo", dateTo);
+  params.set("dateFrom", dateFrom.slice(0, 10));
+  params.set("dateTo", dateTo.slice(0, 10));
   return params.toString();
 };
 

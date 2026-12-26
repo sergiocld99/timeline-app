@@ -4,6 +4,7 @@
 - COD18-001: Work on release branches instead of main (#171) [156]
 - COD18-010: Migrate charts to Recharts 3 (#157) [1005]
 - COD18-011: Add a week mode toggle to the date range selector (#175) [189]
+- COD18-012: Open the travels of a frequent route from the dashboard (#164) [1231]
 
 ## v0.17.0 (2026-12-25)
 - COD17-002: Add sort selector to travels table (#146) [221]

@@ -72,6 +72,7 @@ Obtiene todos los viajes con filtros opcionales.
 - `dateFrom`, `dateTo` (string, opcional): Rango de fechas ISO. Por defecto: últimos 30 días
 - `userId` (string, opcional): ID del usuario (null = guest data)
 - `locFrom`, `locTo` (string, opcional): IDs de ubicaciones origen/destino
+- `locBetween` (string, opcional): Dos IDs de ubicaciones separados por coma (`<idA>,<idB>`). Devuelve los viajes entre ambas en los dos sentidos. Responde 400 si no son dos IDs válidos o si se combina con `locFrom`/`locTo`.
 - `modeOfTransport` (string, opcional): Filtra por medio de transporte (ej. `bus`). El filtro se aplica antes de calcular `stats`, por lo que ambos nodes reflejan el mismo subconjunto.
 - `includeByLine` (boolean, opcional): Si es `true`, agrega `stats.byLine` con el ranking de líneas de colectivo. Por defecto no se calcula ni se devuelve, para no afectar a los demás consumidores.
 - `sortingField` (string, opcional): Campo para ordenar. Por defecto: `duration`

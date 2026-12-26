@@ -203,7 +203,7 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
         </div>
       );
     }
-    if (source === 'locationViewer') {
+    if (source === 'locationViewer' || source === 'routeViewer') {
       const dateFrom = travel.startTime.split('T')[0];
       const dateTo = travel.endTime.split('T')[0];
       return (
