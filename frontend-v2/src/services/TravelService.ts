@@ -10,7 +10,6 @@ const baseUrl = `${backendBaseUrl}/travels`;
 type FetchCustomParams = {
   dateFrom?: string,
   dateTo?: string,
-  crossIds?: string[],
   sortingField?: string,
   locFrom?: string,
   locTo?: string,
@@ -36,9 +35,8 @@ class TravelService {
     }
   }
 
-  static async getAll({ dateFrom, dateTo, crossIds, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }: FetchCustomParams): Promise<TravelsData> {
-    const correctBaseUrl = crossIds ? `${baseUrl}/v2` : baseUrl
-    const url = new URL(correctBaseUrl)
+  static async getAll({ dateFrom, dateTo, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }: FetchCustomParams): Promise<TravelsData> {
+    const url = new URL(baseUrl)
     appendDateRange(url, dateFrom, dateTo);
     if (sortingField) url.searchParams.append("sortingField", sortingField);
     if (userId) url.searchParams.append("userId", userId.toString());
@@ -49,13 +47,7 @@ class TravelService {
     if (includeByLine) url.searchParams.append("includeByLine", "true");
 
     try {
-      let response;
-
-      if (crossIds) {
-        response = await axios.post<{ travels: Travel[], stats?: TravelsData['stats'] }>(url.toString(), { crossIds });
-      } else {
-        response = await axios.get<{ travels: Travel[], stats?: TravelsData['stats'] }>(url.toString());
-      }
+      const response = await axios.get<{ travels: Travel[], stats?: TravelsData['stats'] }>(url.toString());
 
       // Handle both old format (array) and new format (object with travels and stats)
       if (Array.isArray(response.data)) {

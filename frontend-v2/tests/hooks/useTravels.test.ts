@@ -124,11 +124,11 @@ describe("useTravels load errors", () => {
     expect(result.current.loading).toBe(false);
 
     travelServiceMock.getAll.mockResolvedValue({ travels: [{ _id: "travel-1" }] });
-    act(() => result.current.retry(["cross-1"]));
+    act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.error).toBeNull());
     expect(result.current.travels.travels).toHaveLength(1);
-    expect(travelServiceMock.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ crossIds: ["cross-1"] }));
+    expect(travelServiceMock.getAll).toHaveBeenCalledTimes(2);
   });
 
   it.each(["update", "delete"] as const)("throws %s failures without reporting a load error", async (method) => {

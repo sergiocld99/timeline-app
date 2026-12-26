@@ -20,7 +20,6 @@ const sendBusinessRuleError = (res, error) => res.status(400).json({
 export const getAllTravels = (req, res) => {
   const dateFrom = getDateFrom(req)
   const dateTo = getDateTo(req)
-  const crosses = req.body?.crossIds ?? []
   const { sortingField = DEFAULT_SORTING_FIELD, userId, locFrom, locTo, locBetween, modeOfTransport, statsOnly, skipStats, includeByLine, limit } = req.query
   const betweenIds = parseLocBetween(locBetween)
 
@@ -34,7 +33,6 @@ export const getAllTravels = (req, res) => {
   Travel.find({
     ...useCorrectUser(userId),
     startTime: { $gte: dateFrom, $lte: dateTo },
-    ...(crosses.length > 0 && { crosses: { $in: crosses } }),
     ...(locFrom && { origin: locFrom }),
     ...(locTo && { destination: locTo }),
     ...(betweenIds && buildBetweenFilter(betweenIds)),
