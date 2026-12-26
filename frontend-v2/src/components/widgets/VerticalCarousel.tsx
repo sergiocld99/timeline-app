@@ -45,7 +45,7 @@ const VerticalCarousel = ({ items, intervalMs = 6000 }: Props) => {
         key={key}
         inert={isLeaving}
         className={cn(
-          "absolute inset-0 flex items-center whitespace-nowrap duration-500 ease-in-out",
+          "absolute inset-0 pb-1 flex items-center whitespace-nowrap duration-500 ease-in-out",
           isLeaving && "animate-out slide-out-to-top fade-out fill-mode-forwards motion-reduce:hidden",
           !isLeaving && previous !== null && "animate-in slide-in-from-bottom fade-in motion-reduce:animate-none"
         )}
