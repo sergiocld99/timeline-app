@@ -124,8 +124,10 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
               filterName={translateDay(appliedFilter, t)}
             />
           )}
-          <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
-          <ExportButton handleClick={handleExportCsv} />
+          <div className="hidden lg:flex items-center gap-2">
+            <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
+            <ExportButton handleClick={handleExportCsv} />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
