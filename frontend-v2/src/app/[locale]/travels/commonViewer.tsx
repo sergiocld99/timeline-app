@@ -22,7 +22,11 @@ const LocationCommonViewer = ({ locationId, action }: Props) => {
   const t = useTranslations("Locations")
   const tCommon = useTranslations("Common")
   const { locations, loading } = useLocations()
-  const { travels: travelsData, error, loading: travelsLoading, retry } = useTravels('', action === 'from' ? locationId : '', action === 'to' ? locationId : '')
+  const { travels: travelsData, error, loading: travelsLoading, retry } = useTravels({
+    sortingField: '',
+    locFrom: action === 'from' ? locationId : '',
+    locTo: action === 'to' ? locationId : '',
+  })
   const { travels, stats } = travelsData
   const { filteredTravels, appliedFilter, onFilter } = useTravelFilter(travels)
 

@@ -55,7 +55,7 @@ const TravelDashboard = ({ stats, prevStats, currentFrom, currentTo }: Props) =>
           placesVisited={placesVisited}
         />
         <TopPlacesByMonths monthlyStats={monthlyStats} placesVisited={placesVisited} home={home} />
-        <FrequentRoutes topRoutes={topRoutes} />
+        <FrequentRoutes topRoutes={topRoutes} currentFrom={currentFrom} currentTo={currentTo} />
       </div>
     </div>
   );

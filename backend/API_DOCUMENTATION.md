@@ -11,7 +11,6 @@ Todos los endpoints están bajo el prefijo `/api`
 
 ### [Travels](#travels-apitravels)
 - [GET /api/travels](#get-apitravels) - Obtener viajes con filtros
-- [POST /api/travels/v2](#post-apitravelsv2) - Obtener viajes (POST)
 - [GET /api/travels/graph](#get-apitravelsgraph) - Grafo de conexiones
 - [GET /api/travels/export/csv](#get-apitravelsexportcsv) - Exportar CSV
 - [GET /api/travels/find](#get-apitravelsfind) - Buscar viajes entre CPs
@@ -72,6 +71,7 @@ Obtiene todos los viajes con filtros opcionales.
 - `dateFrom`, `dateTo` (string, opcional): Rango de fechas ISO. Por defecto: últimos 30 días
 - `userId` (string, opcional): ID del usuario (null = guest data)
 - `locFrom`, `locTo` (string, opcional): IDs de ubicaciones origen/destino
+- `locBetween` (string, opcional): Dos IDs de ubicaciones separados por coma (`<idA>,<idB>`). Devuelve los viajes entre ambas en los dos sentidos. Responde 400 si no son dos IDs válidos o si se combina con `locFrom`/`locTo`.
 - `modeOfTransport` (string, opcional): Filtra por medio de transporte (ej. `bus`). El filtro se aplica antes de calcular `stats`, por lo que ambos nodes reflejan el mismo subconjunto.
 - `includeByLine` (boolean, opcional): Si es `true`, agrega `stats.byLine` con el ranking de líneas de colectivo. Por defecto no se calcula ni se devuelve, para no afectar a los demás consumidores.
 - `sortingField` (string, opcional): Campo para ordenar. Por defecto: `duration`
@@ -80,15 +80,6 @@ Obtiene todos los viajes con filtros opcionales.
 - `limit` (number, opcional): Recorta la cantidad de viajes devueltos en `travels` (los primeros N según `sortingField`/orden de fecha desc). No afecta `stats`, que siempre se calcula sobre el rango completo salvo que `skipStats=true`.
 
 **Response:** `{ travels: [...], stats: {...} }` (Si `statsOnly=true`, el nodo `travels` se omite). Cada travel enriquecido incluye `timeWindow: { startMinutes, endMinutes, spanMinutes, wrapsMidnight }`: la ventana de reloj (minutos desde medianoche, dígitos Argentina ya bakeados en el ISO) con el día ignorado, para que los clientes puedan compararla con la hora actual sin volver a derivarla. Cuando se usa `includeByLine=true`, `stats.byLine` contiene `{ line, count, totalKm, totalMinutes, averageSpeed }` por cada línea de colectivo con viajes en el rango (`averageSpeed` = `totalKm / (totalMinutes / 60)`, redondeado a 2 decimales y `0` si no hay duración), ordenada por cantidad de viajes, luego minutos totales y número de línea.
-
----
-
-### POST `/api/travels/v2`
-Mismo que GET `/api/travels` pero usando POST.
-
-**Query Parameters:** Mismos que GET `/api/travels`
-
-**Request Body:** `crossIds` (array, opcional) - IDs de cruces para filtrar
 
 ---
 

@@ -4,6 +4,7 @@ import type { FilteringData } from "@/types/stats";
 
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
 import { cleanUnusedBorders, getChartHours } from "@/utils/chart";
 import { roundDecimals } from "@/utils/numbers";
@@ -65,18 +66,20 @@ const buildHourlyChartData = (travels: Travel[]) => {
 
 const TravelLineStats = ({ travels, onFilter }: Props) => {
   const t = useTranslations("Charts");
+  // Memoized: a new data array on every render cuts the line animation short.
+  const hourlyChartData = useMemo(() => buildHourlyChartData(travels), [travels]);
   const chartConfig = {
     car: {
       label: t("modes.car"),
       color: "var(--chart-5)",
     },
-    taxi: {
-      label: t("modes.taxi"),
-      color: "var(--chart-4)",
-    },
     bus: {
       label: t("modes.bus"),
       color: "var(--chart-3)",
+    },
+    taxi: {
+      label: t("modes.taxi"),
+      color: "var(--chart-4)",
     },
     mixed: {
       label: t("modes.mixed"),
@@ -91,8 +94,6 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
       color: "var(--chart-1)"
     }
   } satisfies ChartConfig
-
-  const hourlyChartData = buildHourlyChartData(travels)
 
   const handleHourClick = (value?: string) => {
     onFilter({ type: 'hour', value })
@@ -116,7 +117,7 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickLine={false}
               axisLine={false}

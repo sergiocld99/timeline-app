@@ -11,6 +11,7 @@
     "frequentRoutes": "Frequent Routes",
     "mostUsedRoutes": "Most used routes",
     "mostFrequentRoutes": "Most frequent routes",
+    "viewRouteTravels": "View the travels of this route",
     "topPlacesByMonths": "Top places by months visited",
     "top5": "Top 5",
     "top7": "Top 7",
@@ -133,7 +134,8 @@
     "to": "To",
     "invalidRange": "Start date cannot be later than end date.",
     "invalidDate": "Please enter valid start and end dates.",
-    "purge": "Reset"
+    "purge": "Reset",
+    "week": "Week mode"
   },
   "Milestones": {
     "longestDistance": "Longest travel distance",
@@ -148,11 +150,9 @@
     "apply": "Apply",
     "export": "Export",
     "removeFilter": "Remove Filter: {filterName}",
-    "removeCross": "Remove Cross",
     "add": "Add",
     "addNote": "Add Note",
     "editCrosses": "Edit Crosses",
-    "addCross": "Add Cross",
     "remove": "Remove",
     "search": "Search",
     "goToDate": "Go to date",
@@ -273,12 +273,6 @@
       "deleteError": "Failed to delete cross",
       "crossHasAssociatedTravel": "Cannot delete \"{name}\": its only associated travel is dated {date}",
       "crossHasAssociatedTravels": "Cannot delete \"{name}\": it has {count} associated travels",
-      "noAdditionNeeded": "No addition needed for this travel",
-      "addedCrossesSuccess": "After addition, travel has {count} crosses, wanted {wanted}",
-      "addedCrossesError": "Failed to add crosses: {error}",
-      "noDeletionNeeded": "No deletion needed for this travel",
-      "removedCrossesSuccess": "After deletion, travel has {count} crosses, wanted {wanted}",
-      "removedCrossesError": "Failed to remove crosses: {error}",
       "duplicateCrosses": "A cross cannot be added more than once to the same travel",
       "crossesUpdateSuccess": "Crosses updated successfully",
       "crossesUpdateError": "Failed to update crosses: {error}"
@@ -320,6 +314,15 @@
       "uruguay": "Uruguay",
       "count": "{count} places"
     }
+  },
+  "RouteViewer": {
+    "title": "Travels between",
+    "direction": "Direction",
+    "bothDirections": "Both directions",
+    "outbound": "Outbound to {place}",
+    "return": "Return to {place}",
+    "travelsCount": "{count, plural, one {# travel} other {# travels}}",
+    "averages": "Average: {duration} · {distance} km"
   },
   "Visits": {
     "title": "Visits",

@@ -35,8 +35,6 @@ type Props = {
   stats?: TravelStats;
   onUpdate?: (id: string, updates: Partial<Travel>) => Promise<Travel>;
   onDelete?: (id: string) => Promise<void>;
-  onAddCrosses?: (travelId: string) => Promise<void>;
-  onRemoveCrosses?: (travelId: string) => Promise<void>;
   isCollapsed?: boolean;
   isGold?: boolean;
   source?: TravelTableSource;
@@ -44,7 +42,7 @@ type Props = {
 
 const COLUMN_KEYS = ['date', 'mode', 'from', 'to', 'schedule', 'distance', 'duration', 'weight', 'actions'];
 
-const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onDelete, onAddCrosses, onRemoveCrosses, isCollapsed, isGold = false, source }: Props) => {
+const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onDelete, isCollapsed, isGold = false, source }: Props) => {
   const t = useTranslations("Travels");
   const tMilestones = useTranslations("Milestones");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -203,7 +201,7 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
         </div>
       );
     }
-    if (source === 'locationViewer') {
+    if (source === 'locationViewer' || source === 'routeViewer') {
       const dateFrom = travel.startTime.split('T')[0];
       const dateTo = travel.endTime.split('T')[0];
       return (
@@ -216,8 +214,6 @@ const TravelTableContent = ({ travels, pageItems = travels, stats, onUpdate, onD
         onGoToDate={source === 'travels' ? () => handleGoToDate(travel) : undefined}
         onEdit={() => handleEdit(travel)}
         onDelete={onDelete ? () => { void handleDelete(travel); } : undefined}
-        onAddCrosses={onAddCrosses ? () => { void onAddCrosses(travel._id); } : undefined}
-        onRemoveCrosses={onRemoveCrosses ? () => { void onRemoveCrosses(travel._id); } : undefined}
         onAddNote={() => setNoteTravel(travel)}
         onEditCrosses={onUpdate ? () => setCrossesTravel(travel) : undefined}
         onViewDetails={() => setDetailsTravel(travel)}

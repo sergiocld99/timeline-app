@@ -35,7 +35,7 @@ public class RouteService {
     long maxAppearances = -1;
 
     for (String competitor : candidates) {
-      long appearances = topRoutes.stream().filter(r -> r.route.contains(competitor)).count();
+      long appearances = topRoutes.stream().filter(r -> getEndpoints(r).contains(competitor)).count();
       if (appearances > maxAppearances) {
         maxAppearances = appearances;
         bestCompetitor = competitor;
@@ -46,22 +46,29 @@ public class RouteService {
   }
 
   private void addRouteEndpoints(TopRouteDTO route, List<String> candidates) {
-    for (String endpoint : route.route.split(Pattern.quote(ROUTE_SEPARATOR))) {
+    for (String endpoint : getEndpoints(route)) {
       if (!candidates.contains(endpoint)) {
         candidates.add(endpoint);
       }
     }
   }
 
-  /** Rewrites each route string so `home` always comes first. */
+  // Whole names, not substrings: "Park" must not match "Park North"
+  private List<String> getEndpoints(TopRouteDTO route) {
+    return List.of(route.route.split(Pattern.quote(ROUTE_SEPARATOR)));
+  }
+
+  /** Swaps names and IDs together where needed, so `home` always comes first. */
   public void reorderRoutesAroundHome(List<TopRouteDTO> topRoutes, String home) {
     for (TopRouteDTO route : topRoutes) {
-      if (!route.route.contains(home)) {
+      List<String> endpoints = getEndpoints(route);
+      if (endpoints.indexOf(home) != 1) {
         continue;
       }
-      String[] endpoints = route.route.split(Pattern.quote(ROUTE_SEPARATOR));
-      String other = endpoints[0].equals(home) ? endpoints[1] : endpoints[0];
-      route.route = home + ROUTE_SEPARATOR + other;
+      route.route = home + ROUTE_SEPARATOR + endpoints.get(0);
+      if (route.locationIds != null) {
+        route.locationIds = List.of(route.locationIds.get(1), route.locationIds.get(0));
+      }
     }
   }
 }

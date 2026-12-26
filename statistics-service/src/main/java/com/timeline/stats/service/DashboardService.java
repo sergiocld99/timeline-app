@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Service for calculating dashboard-specific statistics: monthly breakdown,
@@ -61,7 +62,7 @@ public class DashboardService {
 
     // TreeMap so the "YYYY-MM" keys come out chronologically for any consumer
     MonthMap<MonthlyStatDTO> monthlyStats = new MonthMap<>();
-    Map<String, Integer> routeCounts = new HashMap<>();
+    Map<List<String>, TopRouteDTO> routesByLocationIds = new HashMap<>();
 
     for (LocatedTravelDTO locatedTravel : context.locatedTravels) {
       Travel travel = locatedTravel.travel();
@@ -76,10 +77,8 @@ public class DashboardService {
       monthStat.count += 1;
 
       if (origin != null && destination != null) {
-        List<String> sortedNames = new ArrayList<>(List.of(origin.name, destination.name));
-        sortedNames.sort(String::compareTo);
-        String routeKey = sortedNames.get(0) + RouteService.ROUTE_SEPARATOR + sortedNames.get(1);
-        routeCounts.merge(routeKey, 1, Integer::sum);
+        TopRouteDTO route = buildRoute(origin, destination);
+        routesByLocationIds.computeIfAbsent(route.locationIds, key -> route).count += 1;
 
         monthStat.zipcodes.put(origin.zipcode);
         monthStat.zipcodes.put(destination.zipcode);
@@ -93,11 +92,11 @@ public class DashboardService {
     // Ties are broken by route name on purpose: `travelRepository` does not sort,
     // so relying on encounter order would let Mongo decide `topRoutes` — and with
     // it `home`, which is picked from the top two routes only.
-    List<TopRouteDTO> topRoutes = routeCounts.entrySet().stream()
-        .sorted(Comparator.comparingInt(Map.Entry<String, Integer>::getValue).reversed()
-            .thenComparing(Map.Entry::getKey))
+    List<TopRouteDTO> topRoutes = routesByLocationIds.values().stream()
+        .sorted(Comparator.comparingInt((TopRouteDTO route) -> route.count).reversed()
+            .thenComparing(route -> route.route)
+            .thenComparing(route -> String.join(",", route.locationIds)))
         .limit(TOP_ROUTES_LIMIT)
-        .map(entry -> new TopRouteDTO(entry.getKey(), entry.getValue()))
         .collect(Collectors.toCollection(ArrayList::new));
 
     String home = routeService.calculateHome(topRoutes);
@@ -106,6 +105,19 @@ public class DashboardService {
     }
 
     return new DashboardStatsDTO(baseStats, monthlyStats, topRoutes, home);
+  }
+
+  /** Both directions of a trip produce the same route: endpoints are sorted by name, then ID. */
+  private TopRouteDTO buildRoute(Location origin, Location destination) {
+    List<Location> endpoints = Stream.of(origin, destination)
+        .sorted(Comparator.comparing((Location location) -> location.name)
+            .thenComparing(location -> location.id))
+        .toList();
+    Location first = endpoints.get(0);
+    Location second = endpoints.get(1);
+
+    return new TopRouteDTO(first.name + RouteService.ROUTE_SEPARATOR + second.name, 0,
+        List.of(first.id.toHexString(), second.id.toHexString()));
   }
 
   public PlacesVisitedDTO calculateMonthlyPlaces(Instant dateFrom, Instant dateTo, Integer userId) {

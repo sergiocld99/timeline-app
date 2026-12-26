@@ -23,6 +23,11 @@ docker compose up --build -d
 
 **For frontend-only changes, prefer `cd frontend-v2 && npm run dev` over rebuilding the Docker container** when running Playwright MCP verification — it's much faster than a full `docker compose up --build`. Only rebuild the container when the change needs the full stack (backend/stats-service interaction) or before a final end-to-end check.
 
+After a backend dependency bump add `-V` (`docker compose up --build -d -V`): the anonymous `node_modules` volume otherwise keeps the old packages.
+
+### Full stack without Docker (preferred on Windows)
+Use the `run-local` skill (`.claude/skills/run-local/SKILL.md`).
+
 ### Backend (Node/Express)
 ```bash
 cd backend
@@ -33,13 +38,13 @@ node --test backend/test/travelRules.test.js   # run a single test file
 ```
 
 ### Manual API calls
-`curl-examples/` has known-good curl one-liners against the running backend (`docker compose up -d` first). Check there before hand-writing a curl against `/api/*` — a request missing `userId` silently returns empty/guest data instead of erroring, which is the most common reason a manual check looks broken when it isn't.
+`curl-examples/` has known-good curl one-liners against the running backend (start the stack first, with or without Docker). Check there before hand-writing a curl against `/api/*` — a request missing `userId` silently returns empty/guest data instead of erroring, which is the most common reason a manual check looks broken when it isn't.
 
 ### Frontend (Next.js)
 ```bash
 cd frontend-v2
 npm install
-npm run dev         # Turbopack dev server, http://localhost:3002
+npm run dev -- -p 3002   # Turbopack dev server, http://localhost:3002
 npm test            # vitest (tests live in frontend-v2/tests/)
 npm run build
 npm run lint         # MANDATORY before finishing any frontend task
@@ -98,15 +103,28 @@ Hook/component conventions:
 
 ESLint enforces `import/order` (type → builtin → external → internal → parent → sibling → index, with blank lines between groups) and `consistent-type-imports`. Run `npm run lint` after any frontend change — it's required for CI (GitHub Actions) to pass.
 
+## Release branches
+
+`main` only holds published versions. Work for the next one goes to `release/X.Y.Z`, created from `main`.
+
+- Branch from the open release branch and point the PR to it, with the milestone of that version. Merge these PRs with **squash**.
+- Keep a single release branch open. The next one starts from `main` once the previous one is merged.
+- Urgent fixes for the published version go to `main`; then merge `main` into the open release branch.
+- Once the highest COD of the version in `CHANGELOG.md` reaches about 18, close the release:
+  1. Add the date to its changelog heading.
+  2. Open a PR from `release/X.Y.Z` to `main` and merge it with **a merge commit, never squash**: squashing loses the commit of each PR and makes both branches diverge.
+  3. Publish the GitHub release from `main`, with the tag `vX.Y.Z`.
+- Creating or closing a release is the user's decision: never do it without being asked.
+
 ## Cross-cutting rules
 
 - **When you find a pre-existing bug** (not introduced by the current change) while working on something else, don't fix it inline and don't open a GitHub issue silently — tell the user what you found and ask for confirmation before filing the issue.
-- **Never `git commit` without having run `docker compose up --build -d` first in that session** (or the same change validated some other way as noted below) — this is the final end-to-end check that the full stack actually builds and runs with the change, not just that `npm run dev`/`npm run lint` pass locally. `npm run dev` (see above) is fine for fast iterative Playwright MCP verification while working, but always follow up with a Docker rebuild before committing.
-- **Never commit UI changes without explicit user confirmation that the rendered UI is correct.** After making a UI change, rebuild/restart the stack, tell the user how to check it, and wait for them to verify and say it looks right before committing — don't commit on lint/build/typecheck alone. (For non-UI changes, the Docker rebuild above remains the final gate.)
+- **Validate the running app before `git commit`.** On Windows, Docker is not required: running the affected services locally (`run-local` skill) is enough, and for UI changes the user's confirmation that it looks right there is the gate. On other systems, run `docker compose up --build -d` first in that session, as the final check that the full stack builds and runs.
+- **Never commit UI changes without explicit user confirmation that the rendered UI is correct.** After making a UI change, rebuild/restart the stack, tell the user how to check it, and wait for them to verify and say it looks right before committing — don't commit on lint/build/typecheck alone. (For non-UI changes, the validation rule above remains the final gate.)
 - **Every hook change ships with unit tests.** Whenever you add or modify a hook (anything under `frontend-v2/src/hooks/` or a custom hook anywhere in the frontend), add or extend the matching vitest spec under `frontend-v2/tests/` — hook logic is deterministic and unit-testable, so a behavioral hook change without a test is incomplete, and `npm test` must pass before finishing the task.
 - **Software Design Documents**: non-trivial features or architectural changes should get a doc in `docs/sdd/` (copy `template.md`) before implementation.
 - **Comment length (max 3 lines)**: never write a comment longer than 3 consecutive lines, including `//` blocks and JSDoc. Keep the rationale short; move longer explanations to `docs/sdd/` or the PR description instead. See `.agent/WORKFLOW_RULES.md` for details.
-- **Change distribution table when editing**: when a response includes file edits, end it with a two-column table showing the share of changed lines in `backend`, `frontend-v2` and `statistics-service`. Omit the table on read-only or conversational replies. Compute it from `git diff origin/main --numstat` (fallback: `git diff main --numstat`) plus untracked files (`git ls-files --others --exclude-standard`), count additions + deletions grouped by the first path segment, ignore other folders and binaries, and round to one decimal. See `.agent/WORKFLOW_RULES.md` for the exact format. This is distinct from the PR-size/COD calculation and never authorizes editing `CHANGELOG.md`.
+- **Change distribution table when editing**: when a response includes file edits, end it with a two-column table showing the share of changed lines in `backend`, `frontend-v2` and `statistics-service`. Omit the table on read-only or conversational replies. Compute it from `git diff origin/<base> --numstat`, where `<base>` is the open release branch (or `main` if there is none), plus untracked files (`git ls-files --others --exclude-standard`), count additions + deletions grouped by the first path segment, ignore other folders and binaries, and round to one decimal. See `.agent/WORKFLOW_RULES.md` for the exact format. This is distinct from the PR-size/COD calculation and never authorizes editing `CHANGELOG.md`.
 - **CHANGELOG.md is manually curated** — never edit it directly; the team fills it in by PR number/subject. The one exception is the `changelog-cod` skill, which computes the PR size using the same formula as `.github/workflows/pr-compliance.yml` and appends the resulting `CODn-XXX` entry — only invoke it explicitly (e.g. via `/changelog-cod`), never edit the file ad hoc.
 - **When a PR fixes/touches E2E tests** (`e2e/tests/*.spec.ts`), add the `e2e` label to the PR.
 - **MongoDB is shared** across backend (writes, via Mongoose) and statistics-service (reads only, via Panache) — Mongoose schemas are app-level validation only and don't constrain what Quarkus can read. Don't add write paths to the stats service.

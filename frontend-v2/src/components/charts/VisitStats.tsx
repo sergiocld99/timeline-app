@@ -3,7 +3,6 @@
 import type { ChartData, ChartSource } from "@/types/chart";
 import type { Visit } from "@/types/visit";;
 import type { FilteringData } from "@/types/stats";
-import type { ChartConfig } from "../ui/chart";
 
 import { BarChart } from "recharts";
 import { Bar, CartesianGrid, Cell, XAxis } from "recharts";
@@ -12,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { daysOfWeek } from "@/constants";
 import { convertToArgentineTime } from "@/utils";
 import { buildChartConfig, cleanUnusedBorders, getChartHours, roundChartValue, useChartValue, useDefaultValues } from "@/utils/chart";
+import { buildWeekdayChartConfig } from "@/utils/chart/weekday";
 import { translateDay } from "@/utils/date";
 
 import { calculateBestLocations } from "../analysis/visit";
@@ -96,14 +96,6 @@ const buildHourlyByWeekdayChartData = (visits: Visit[]): WeekdayHourChartRow[] =
   return cleanUnusedBorders(chartData)
 }
 
-const buildWeekdayChartConfig = (t: ReturnType<typeof useTranslations>): ChartConfig => {
-  const colorVars = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6", "--chart-7"]
-
-  return Object.fromEntries(
-    daysOfWeek.map((day, i) => [day, { label: translateDay(day, t), color: `var(${colorVars[i]})` }])
-  ) satisfies ChartConfig
-}
-
 const buildActiveDaysBars = (visits: Visit[]) => {
   const activeWeekdays = daysOfWeek.filter(day =>
     visits.some(v => daysOfWeek[convertToArgentineTime(new Date(v.arrivalTime)).getDay()] === day)
@@ -119,14 +111,14 @@ const buildActiveDaysBars = (visits: Visit[]) => {
   ))
 }
 
+const LOCATION_COLOR_SLOTS = ["red", "orange", "yellow", "green", "blue"]
+
 const buildLocationBars = (
   topLocations: string[],
   otherKeys: string[],
   shouldShowOthers: boolean,
   onLocationClick: (location: string[]) => void
 ) => {
-  const LOCATION_COLOR_SLOTS = ["red", "orange", "yellow", "green", "blue"]
-
   return [
     ...topLocations.filter(Boolean).map((location, i) => (
       <Bar
@@ -154,7 +146,7 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
   const dailyChartData = buildDailyChartData(visits, topLocations)
   const chartConfig = buildChartConfig(topLocations, otherKeys, tCharts("modes.others"))
 
-  const hourlyChartData = groupHourlyByWeekday
+  const hourlyChartData: Array<ChartData<"hour">[number] | WeekdayHourChartRow> = groupHourlyByWeekday
     ? buildHourlyByWeekdayChartData(visits)
     : buildHourlyChartData(visits, topLocations)
 
@@ -168,6 +160,11 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
     onFilter({ type: 'location', value: location })
   }
 
+  const handleLegendClick = (dataKey: string) => {
+    const colorIndex = LOCATION_COLOR_SLOTS.indexOf(dataKey)
+    handleLocationClick(colorIndex >= 0 ? [topLocations[colorIndex]] : otherKeys)
+  }
+
   return (
     <Card className="w-8/10 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
       <CardContent className="h-[300px] flex items-center justify-center">
@@ -175,14 +172,14 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
           <BarChart accessibilityLayer data={hourlyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickMargin={10}
               tickFormatter={(value) => value.slice(0, 3)}
               onClick={(e) => onFilter({ type: 'hour', value: e?.value })}
             />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
+            <ChartLegend content={<ChartLegendContent onItemClick={groupHourlyByWeekday ? undefined : handleLegendClick} />} />
             {groupHourlyByWeekday
               ? buildActiveDaysBars(visits)
               : buildLocationBars(topLocations, otherKeys, shouldShowOthers, handleLocationClick)
@@ -193,13 +190,13 @@ const VisitStats = ({ visits, onFilter, groupHourlyByWeekday }: Props) => {
           <BarChart accessibilityLayer data={dailyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="day"
               tickMargin={10}
               tickFormatter={(value) => translateDay(value, t)}
               onClick={(e) => onFilter({ type: 'day', value: e?.value })}
             />
-            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(value, t)} />} />
+            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(String(value), t)} />} />
             {groupHourlyByWeekday
               ? <Bar dataKey="red" stackId="a">
                 {dailyChartData.map(entry => (
