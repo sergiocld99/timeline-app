@@ -49,7 +49,7 @@ const RouteBarStats = ({ travels, onFilter }: Props) => {
           <BarChart accessibilityLayer data={hourlyData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="label"
               tickMargin={10}
               onClick={(data) => onFilter({ type: "hour", value: data?.value })}
@@ -63,7 +63,7 @@ const RouteBarStats = ({ travels, onFilter }: Props) => {
           <BarChart accessibilityLayer data={dailyData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="label"
               interval={0}
               tickMargin={10}
