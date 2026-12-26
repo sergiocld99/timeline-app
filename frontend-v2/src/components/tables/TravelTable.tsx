@@ -35,8 +35,6 @@ type Props = {
   stats?: TravelStats;
   onUpdateTravel?: (id: string, updates: Partial<Travel>) => Promise<Travel>;
   onDeleteTravel?: (id: string) => Promise<void>;
-  onAddCrosses?: (travelId: string) => Promise<void>;
-  onRemoveCrosses?: (travelId: string) => Promise<void>;
   onFilter?: (data?: FilteringByCross) => void;
   onRemoveFilter?: () => void;
   appliedFilter?: string | null;
@@ -46,7 +44,7 @@ type Props = {
   onRetry?: () => void;
 };
 
-const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTravel, onAddCrosses, onRemoveCrosses, onFilter, onRemoveFilter, appliedFilter, source, isLoading = false, hasLoadError = false, onRetry }: Props) => {
+const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTravel, onFilter, onRemoveFilter, appliedFilter, source, isLoading = false, hasLoadError = false, onRetry }: Props) => {
   const t = useTranslations();
   const { dateFrom, dateTo, daysRange } = useDateRange();
   const { currentUser } = useUser();
@@ -151,8 +149,6 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
             stats={stats}
             onUpdate={onUpdateTravel}
             onDelete={onDeleteTravel}
-            onAddCrosses={onAddCrosses}
-            onRemoveCrosses={onRemoveCrosses}
             isCollapsed={isCollapsed}
             isGold={isGold}
             source={source}

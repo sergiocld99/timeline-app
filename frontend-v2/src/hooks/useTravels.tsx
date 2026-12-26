@@ -33,14 +33,14 @@ const useTravels = ({
   const queryClient = useQueryClient();
   const lastRequestId = useRef(0);
 
-  const refetch = useCallback((crossIds?: string[]) => {
+  const refetch = useCallback(() => {
     setLoading(true);
     const userId = currentUser?.userId;
     // A slower, older response must not replace the result of a newer request.
     const requestId = ++lastRequestId.current;
     const isOutdated = () => requestId !== lastRequestId.current;
 
-    TravelService.getAll({ dateFrom, dateTo, crossIds, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }).then(data => {
+    TravelService.getAll({ dateFrom, dateTo, sortingField, userId, locFrom, locTo, locBetween, modeOfTransport, includeByLine }).then(data => {
       if (isOutdated()) return;
       setTravels({ ...data, dateFrom, dateTo })
       setError(null)
@@ -66,12 +66,12 @@ const useTravels = ({
   };
 
   // Travels are not requested until the user loads, so a user failure is retried first.
-  const retry = (crossIds?: string[]) => {
+  const retry = () => {
     if (userError) {
       void reloadUser();
       return;
     }
-    refetch(crossIds);
+    refetch();
   };
 
   useEffect(() => {

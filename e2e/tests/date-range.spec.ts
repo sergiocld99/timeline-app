@@ -5,7 +5,7 @@ import { fillRange, waitForHydration } from './helpers/dateRange';
 test.describe('Date Range Selector Validation', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to a page that contains the DateRangeSelector
-    await page.goto('/crosses');
+    await page.goto('/travels');
     await waitForHydration(page);
   });
 
