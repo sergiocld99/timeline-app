@@ -27,6 +27,22 @@ export const getDefaultDateRange = (days: number): { dateFrom: string; dateTo: s
   return { dateFrom: addDays(today, -days), dateTo: today };
 };
 
+/** The fixed week of the month (1-7, 8-14, 15-21, 22-end) of the day, moved by `weekOffset` weeks. */
+export const getMonthWeekRange = (datePart: string, weekOffset = 0): { dateFrom: string; dateTo: string } => {
+  const [year, month, day] = datePart.split("-").map(Number);
+  // Every month has 4 weeks, so counting them all makes the offset cross months and years.
+  const week = (year * 12 + month - 1) * 4 + Math.min(Math.floor((day - 1) / 7), 3) + weekOffset;
+  const targetYear = Math.floor(week / 48);
+  const targetMonth = Math.floor(week / 4) % 12;
+  const firstDay = (week % 4) * 7 + 1;
+  const isLastWeek = week % 4 === 3;
+
+  return {
+    dateFrom: toDatePart(new Date(Date.UTC(targetYear, targetMonth, firstDay))),
+    dateTo: toDatePart(new Date(isLastWeek ? Date.UTC(targetYear, targetMonth + 1, 0) : Date.UTC(targetYear, targetMonth, firstDay + 6))),
+  };
+};
+
 /** Adds the range to a backend URL, from the first to the last minute of its days. */
 export const appendDateRange = (url: URL, dateFrom?: string, dateTo?: string) => {
   if (dateFrom) url.searchParams.append("dateFrom", `${dateFrom}T00:00`);

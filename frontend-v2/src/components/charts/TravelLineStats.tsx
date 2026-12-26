@@ -73,13 +73,13 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
       label: t("modes.car"),
       color: "var(--chart-5)",
     },
-    taxi: {
-      label: t("modes.taxi"),
-      color: "var(--chart-4)",
-    },
     bus: {
       label: t("modes.bus"),
       color: "var(--chart-3)",
+    },
+    taxi: {
+      label: t("modes.taxi"),
+      color: "var(--chart-4)",
     },
     mixed: {
       label: t("modes.mixed"),
@@ -117,7 +117,7 @@ const TravelLineStats = ({ travels, onFilter }: Props) => {
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickLine={false}
               axisLine={false}

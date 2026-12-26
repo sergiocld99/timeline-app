@@ -124,9 +124,11 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
               filterName={translateDay(appliedFilter, t)}
             />
           )}
-          <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
-          {/* The export covers the whole date range, ignoring the route */}
-          {source !== 'routeViewer' && <ExportButton handleClick={handleExportCsv} />}
+          <div className="hidden lg:flex items-center gap-2">
+            <TravelSortSelector value={sortOption} onValueChange={setSortOption} />
+            {/* The export covers the whole date range, ignoring the route */}
+            {source !== 'routeViewer' && <ExportButton handleClick={handleExportCsv} />}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

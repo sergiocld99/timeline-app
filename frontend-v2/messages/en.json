@@ -134,7 +134,8 @@
     "to": "To",
     "invalidRange": "Start date cannot be later than end date.",
     "invalidDate": "Please enter valid start and end dates.",
-    "purge": "Reset"
+    "purge": "Reset",
+    "week": "Week mode"
   },
   "Milestones": {
     "longestDistance": "Longest travel distance",

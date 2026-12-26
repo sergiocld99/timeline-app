@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { usePathname } from "@/i18n/routing";
 import { useDateRange } from "@/contexts/DateRangeContext";
-import { addDays, clearDateRangeFromUrl, hasOwnDateRange, isValidDate, replaceDateRangeInUrl } from "@/utils/dateRange";
+import { addDays, clearDateRangeFromUrl, getMonthWeekRange, hasOwnDateRange, isValidDate, replaceDateRangeInUrl } from "@/utils/dateRange";
 
 import ApplyButton from "../buttons/ApplyButton";
 import NextMonthBtn from "../buttons/NextMonthBtn";
@@ -17,6 +17,7 @@ import NextWeekBtn from "../buttons/NextWeekBtn";
 import PreviousMonthBtn from "../buttons/PreviousMonthBtn";
 import PreviousWeekBtn from "../buttons/PreviousWeekBtn";
 import PurgeDateRangeBtn from "../buttons/PurgeDateRangeBtn";
+import WeekRangeBtn from "../buttons/WeekRangeBtn";
 
 const hasDateRangeInUrl = (pathname: string) => pathname === "/travels" || hasOwnDateRange(pathname);
 
@@ -27,7 +28,7 @@ type Props = {
 const DateRangeSelector = ({ isGold = false }: Props) => {
   const t = useTranslations("DateRange");
   const pathname = usePathname();
-  const { dateFrom: contextDateFrom, dateTo: contextDateTo, updateDateRange, resetDateRange } = useDateRange();
+  const { dateFrom: contextDateFrom, dateTo: contextDateTo, isWeekMode, updateDateRange, resetDateRange } = useDateRange();
   const [dateFrom, setDateFrom] = useState(contextDateFrom);
   const [dateTo, setDateTo] = useState(contextDateTo);
 
@@ -55,15 +56,33 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
     setDateTo(e.target.value);
   };
 
-  const handleDayMovement = (dayDiff: number) => {
-    const targetFrom = addDays(contextDateFrom, dayDiff);
-    const targetTo = addDays(contextDateTo, dayDiff);
+  const applyRange = (from: string, to: string, weekMode = false) => {
+    setDateFrom(from);
+    setDateTo(to);
+    updateDateRange(from, to, weekMode);
+    syncDateRangeToUrl(from, to);
+  };
 
-    setDateFrom(targetFrom);
-    setDateTo(targetTo);
-    updateDateRange(targetFrom, targetTo);
-    syncDateRangeToUrl(targetFrom, targetTo);
-  }
+  const applyWeek = (datePart: string, weekOffset = 0) => {
+    const week = getMonthWeekRange(datePart, weekOffset);
+    applyRange(week.dateFrom, week.dateTo, true);
+  };
+
+  const handleWeekMovement = (weekDiff: number) => {
+    if (isWeekMode) applyWeek(contextDateTo, weekDiff);
+    else applyRange(addDays(contextDateFrom, weekDiff * 7), addDays(contextDateTo, weekDiff * 7));
+  };
+
+  // Every month has 4 fixed weeks, so in week mode this keeps the same week of the other month.
+  const handleMonthMovement = (monthDiff: number) => {
+    if (isWeekMode) applyWeek(contextDateTo, monthDiff * 4);
+    else applyRange(addDays(contextDateFrom, monthDiff * 30), addDays(contextDateTo, monthDiff * 30));
+  };
+
+  const handleWeekToggle = () => {
+    if (isWeekMode) updateDateRange(contextDateFrom, contextDateTo);
+    else applyWeek(dateTo);
+  };
 
   const handleApply = () => {
     if (isDateFromInvalid || isDateToInvalid) {
@@ -94,15 +113,15 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
       <CardContent>
         <div className="flex flex-col lg:flex-row items-center gap-4">
           <div className="hidden lg:block pt-6 flex-row space-x-2">
-            <PreviousMonthBtn handleClick={() => handleDayMovement(-30)} />
-            <PreviousWeekBtn handleClick={() => handleDayMovement(-7)} />
+            <PreviousMonthBtn handleClick={() => handleMonthMovement(-1)} />
+            <PreviousWeekBtn handleClick={() => handleWeekMovement(-1)} />
           </div>
 
           <div className="lg:hidden flex-row space-x-4">
-            <PreviousMonthBtn handleClick={() => handleDayMovement(-30)} />
-            <PreviousWeekBtn handleClick={() => handleDayMovement(-7)} />
-            <NextWeekBtn handleClick={() => handleDayMovement(+7)} />
-            <NextMonthBtn handleClick={() => handleDayMovement(+30)} />
+            <PreviousMonthBtn handleClick={() => handleMonthMovement(-1)} />
+            <PreviousWeekBtn handleClick={() => handleWeekMovement(-1)} />
+            <NextWeekBtn handleClick={() => handleWeekMovement(+1)} />
+            <NextMonthBtn handleClick={() => handleMonthMovement(+1)} />
           </div>
 
           <div className="space-y-2 flex-1">
@@ -138,11 +157,12 @@ const DateRangeSelector = ({ isGold = false }: Props) => {
           </div>
 
           <div className="hidden lg:block pt-6 flex-row space-x-2">
-            <NextWeekBtn handleClick={() => handleDayMovement(+7)} />
-            <NextMonthBtn handleClick={() => handleDayMovement(+30)} />
+            <NextWeekBtn handleClick={() => handleWeekMovement(+1)} />
+            <NextMonthBtn handleClick={() => handleMonthMovement(+1)} />
           </div>
 
           <div className="pt-6 flex flex-row gap-2">
+            <WeekRangeBtn handleClick={handleWeekToggle} isActive={isWeekMode} disabled={!isWeekMode && isDateToInvalid} />
             <ApplyButton handleClick={handleApply} disabled={isApplyDisabled} isGold={isGold} />
             <PurgeDateRangeBtn handleClick={handlePurge} />
           </div>
