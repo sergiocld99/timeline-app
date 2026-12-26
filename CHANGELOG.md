@@ -7,6 +7,7 @@
 - COD18-012: Open the travels of a frequent route from the dashboard (#164) [1231]
 - COD18-013: Add a bar chart by hour and weekday to the route page (#167) [132]
 - COD18-015: Simplify the crosses page to manage only the catalog (#179) [554]
+- COD18-021: Show the highlights in a vertical carousel (#180) [750]
 
 ## v0.17.0 (2026-12-25)
 - COD17-002: Add sort selector to travels table (#146) [221]

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Jurisdiction } from "@/constants/jurisdictions";
 import type { Location } from "@/types/location";
 
 import { useMemo } from "react";
@@ -7,6 +8,7 @@ import Image from "next/image";
 import { MapPinned, Building2, Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { JURISDICTIONS, getJurisdiction } from "@/constants/jurisdictions";
 import { SUBDIVISION_FILTER_PREFIX, getPrefixForSubdivisionName } from "@/constants/subdivisions";
 
 type LocationCategoryCardsProps = {
@@ -15,29 +17,34 @@ type LocationCategoryCardsProps = {
   onSelect: (value: string | null) => void;
 }
 
-type Category = {
-  value: "B" | "C" | "U";
-  titleKey: string;
+type CategoryStyle = {
   icon: typeof MapPinned;
   gradient: string;
   // Silhouette used as a watermark motif over the gradient
   image: string;
 };
 
-const CATEGORIES: Category[] = [
-  { value: "B", titleKey: "buenosAires", icon: MapPinned, gradient: "from-emerald-500 to-green-700", image: "/categories/pba.png" },
-  { value: "C", titleKey: "capital", icon: Building2, gradient: "from-indigo-500 to-blue-700", image: "/categories/caba.png" },
-  { value: "U", titleKey: "uruguay", icon: Flag, gradient: "from-sky-400 to-cyan-600", image: "/categories/uy.png" },
-];
+// In display order. Typed as a Record so a new jurisdiction cannot be left without its card.
+const CATEGORY_STYLES: Record<Jurisdiction["key"], CategoryStyle> = {
+  buenosAires: { icon: MapPinned, gradient: "from-emerald-500 to-green-700", image: "/categories/pba.png" },
+  capital: { icon: Building2, gradient: "from-indigo-500 to-blue-700", image: "/categories/caba.png" },
+  uruguay: { icon: Flag, gradient: "from-sky-400 to-cyan-600", image: "/categories/uy.png" },
+};
+
+const DISPLAY_ORDER = Object.keys(CATEGORY_STYLES);
+
+const CATEGORIES = JURISDICTIONS
+  .map(({ key, prefix }) => ({ titleKey: key, value: prefix, ...CATEGORY_STYLES[key] }))
+  .sort((a, b) => DISPLAY_ORDER.indexOf(a.titleKey) - DISPLAY_ORDER.indexOf(b.titleKey));
 
 const LocationCategoryCards = ({ locations, selectedValue, onSelect }: LocationCategoryCardsProps) => {
   const t = useTranslations("Locations.categories");
 
   const counts = useMemo(() => {
-    const acc: Record<string, number> = { B: 0, C: 0, U: 0 };
+    const acc: Record<Jurisdiction["key"], number> = { buenosAires: 0, capital: 0, uruguay: 0 };
     for (const loc of locations) {
-      const prefix = loc.zipcode?.[0]?.toUpperCase();
-      if (prefix && prefix in acc) acc[prefix] += 1;
+      const jurisdiction = getJurisdiction(loc.zipcode);
+      if (jurisdiction) acc[jurisdiction.key] += 1;
     }
     return acc;
   }, [locations]);
@@ -81,7 +88,7 @@ const LocationCategoryCards = ({ locations, selectedValue, onSelect }: LocationC
             <div className="relative flex flex-col justify-end">
               <span className="text-xl font-semibold drop-shadow-sm">{t(titleKey)}</span>
               <span className="text-sm text-white/85">
-                {t("count", { count: counts[value] })}
+                {t("count", { count: counts[titleKey] })}
               </span>
             </div>
           </button>
