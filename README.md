@@ -106,6 +106,12 @@ http://localhost:3002
 
 ### Local Development
 
+#### All services without Docker
+Needs Node 24, Java 21 and a root `.env` whose MongoDB is reachable from the host. On Windows, use Git Bash:
+```bash
+bash scripts/run-local.sh   # Ctrl+C stops everything
+```
+
 #### Backend
 ```bash
 cd backend
