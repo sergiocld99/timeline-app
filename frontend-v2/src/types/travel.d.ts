@@ -86,6 +86,16 @@ export type TravelRecords = {
 export type TopRoute = {
   route: string;
   count: number;
+  // Same order as the names in `route`. Missing on older stats service versions.
+  locationIds?: [string, string];
+}
+
+export type RouteDirection = 'all' | 'forward' | 'backward'
+
+export type RouteSummary = {
+  count: number;
+  averageDuration: number;
+  averageDistance: number;
 }
 
 export type PlaceMonthRanking = {

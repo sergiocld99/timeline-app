@@ -11,6 +11,7 @@
     "frequentRoutes": "Rutas Frecuentes",
     "mostUsedRoutes": "Rutas más usadas",
     "mostFrequentRoutes": "Rutas más frecuentes",
+    "viewRouteTravels": "Ver los viajes de esta ruta",
     "topPlacesByMonths": "Lugares con más meses visitados",
     "top5": "Top 5",
     "top7": "Top 7",
@@ -86,7 +87,19 @@
     "summary": {
       "placesVisited": "Visitaste",
       "coordinates": "Centro",
-      "mostActiveDay": "Día más activo"
+      "mostActiveDay": "Día más activo",
+      "longestTravel": "Viaje más largo",
+      "stalestPlace": "Más tiempo sin volver",
+      "daysAgo": "{count, plural, =0 {hoy} =1 {ayer} other {hace # días}}",
+      "inDays": "en {count, plural, =1 {# día} other {# días}}",
+      "allIn": "{count, plural, =1 {en {name}} other {todos en {name}}}",
+      "nearestPlace": "cerca de {name}, a {distance} km",
+      "jurisdictions": {
+        "capital": "CABA",
+        "buenosAires": "Provincia",
+        "uruguay": "Uruguay",
+        "others": "Otros"
+      }
     },
     "details": "Detalles",
     "zip": "CP",
@@ -133,7 +146,8 @@
     "to": "Hasta",
     "invalidRange": "La fecha de inicio no puede ser posterior a la fecha de fin.",
     "invalidDate": "Ingresá fechas de inicio y fin válidas.",
-    "purge": "Restablecer"
+    "purge": "Restablecer",
+    "week": "Modo semana"
   },
   "Milestones": {
     "longestDistance": "Mayor distancia recorrida",
@@ -148,11 +162,9 @@
     "apply": "Aplicar",
     "export": "Exportar",
     "removeFilter": "Quitar filtro: {filterName}",
-    "removeCross": "Quitar cruce",
     "add": "Agregar",
     "addNote": "Agregar nota",
     "editCrosses": "Editar cruces",
-    "addCross": "Agregar cruce",
     "remove": "Quitar",
     "search": "Buscar",
     "goToDate": "Ver viajes de este día",
@@ -273,12 +285,6 @@
       "deleteError": "Error al eliminar el cruce",
       "crossHasAssociatedTravel": "No se puede eliminar \"{name}\": su único viaje asociado es del {date}",
       "crossHasAssociatedTravels": "No se puede eliminar \"{name}\": tiene {count} viajes asociados",
-      "noAdditionNeeded": "No se necesita adición para este viaje",
-      "addedCrossesSuccess": "Después de la adición, el viaje tiene {count} cruces, se querían {wanted}",
-      "addedCrossesError": "Error al agregar cruces: {error}",
-      "noDeletionNeeded": "No se necesita eliminación para este viaje",
-      "removedCrossesSuccess": "Después de la eliminación, el viaje tiene {count} cruces, se querían {wanted}",
-      "removedCrossesError": "Error al eliminar cruces: {error}",
       "duplicateCrosses": "No se puede agregar el mismo cruce más de una vez al viaje",
       "crossesUpdateSuccess": "Cruces actualizados con éxito",
       "crossesUpdateError": "Error al actualizar los cruces: {error}"
@@ -320,6 +326,15 @@
       "uruguay": "Uruguay",
       "count": "{count} lugares"
     }
+  },
+  "RouteViewer": {
+    "title": "Viajes entre",
+    "direction": "Sentido",
+    "bothDirections": "Ambos sentidos",
+    "outbound": "Ida a {place}",
+    "return": "Vuelta a {place}",
+    "travelsCount": "{count, plural, one {# viaje} other {# viajes}}",
+    "averages": "Promedio: {duration} · {distance} km"
   },
   "Visits": {
     "title": "Visitas",

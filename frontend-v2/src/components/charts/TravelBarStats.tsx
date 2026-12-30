@@ -62,7 +62,7 @@ const TravelBarStats = ({ travels, onFilter, options, cardClassName = "w-8/10" }
           <BarChart accessibilityLayer data={hourlyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="hour"
               tickMargin={10}
               tickFormatter={(value) => value.slice(0, 3)}
@@ -113,13 +113,13 @@ const TravelBarStats = ({ travels, onFilter, options, cardClassName = "w-8/10" }
           <BarChart accessibilityLayer data={dailyChartData}>
             <CartesianGrid vertical={false} />
             <XAxis
-              className="hover:cursor-pointer"
+              tick={{ cursor: "pointer" }}
               dataKey="day"
               tickMargin={10}
               tickFormatter={(value) => translateDay(value, t)}
               onClick={(data) => handleDayClick(data?.value)}
             />
-            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(value, t)} />} />
+            <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => translateDay(String(value), t)} />} />
             {topKeys.at(0) && <Bar
               dataKey="red"
               stackId="a"

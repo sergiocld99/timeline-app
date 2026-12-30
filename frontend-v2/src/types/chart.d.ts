@@ -28,3 +28,6 @@ export type CalendarCell = {
   colorKey: ColorKey | null
   totalMinutes: number
 }
+
+/** `label` is the hour or the day of the bar; the rest are minutes by weekday ("Sun", "Mon"...). */
+export type WeekdayChartRow = { label: string; empty: boolean } & Record<string, number | string | boolean>

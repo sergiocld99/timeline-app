@@ -4,4 +4,4 @@ export type ButtonProps = {
   disabled?: boolean
 }
 
-export type TravelTableSource = 'travels' | 'crosses' | 'locationViewer'
+export type TravelTableSource = 'travels' | 'crosses' | 'locationViewer' | 'routeViewer'

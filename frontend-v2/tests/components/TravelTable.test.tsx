@@ -49,6 +49,14 @@ describe("TravelTable load states", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
+  it("hides the table when loading fails without travels", () => {
+    const { rerender } = render(<TravelTable travels={[]} hasLoadError />);
+    expect(screen.queryByTestId("rows")).toBeNull();
+
+    rerender(<TravelTable travels={[]} />);
+    expect(screen.getByTestId("rows")).toBeTruthy();
+  });
+
   it("keeps the loaded rows and disables the button while retrying", () => {
     render(<TravelTable travels={[travel]} hasLoadError isLoading onRetry={vi.fn()} />);
 

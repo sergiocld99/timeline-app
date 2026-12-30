@@ -37,7 +37,7 @@ afterEach(cleanup);
 
 describe("useTravels modeOfTransport filter", () => {
   it("forwards the requested mode to the service", async () => {
-    const { result } = renderHook(() => useTravels('duration', '', '', 'bus', true));
+    const { result } = renderHook(() => useTravels({ modeOfTransport: 'bus', includeByLine: true }));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -59,7 +59,58 @@ describe("useTravels modeOfTransport filter", () => {
     expect(travelServiceMock.getAll).toHaveBeenCalledWith(expect.objectContaining({
       modeOfTransport: '',
       includeByLine: false,
+      locBetween: '',
     }));
+  });
+
+  it("forwards locBetween and refetches when the route changes", async () => {
+    const { rerender } = renderHook(({ locBetween }) => useTravels({ locBetween }), { initialProps: { locBetween: "a,b" } });
+    await waitFor(() => expect(travelServiceMock.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ locBetween: "a,b" })));
+
+    rerender({ locBetween: "a,b" });
+    expect(travelServiceMock.getAll).toHaveBeenCalledTimes(1);
+
+    rerender({ locBetween: "a,c" });
+    await waitFor(() => expect(travelServiceMock.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ locBetween: "a,c" })));
+  });
+});
+
+describe("useTravels overlapping requests", () => {
+  const deferred = () => {
+    let resolve!: (data: unknown) => void;
+    let reject!: (error: unknown) => void;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+
+  it.each(["resolves", "fails"])("ignores an older request that %s after a newer one", async (outcome) => {
+    const older = deferred();
+    const newer = deferred();
+    travelServiceMock.getAll.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    const { result, rerender } = renderHook(({ locBetween }) => useTravels({ locBetween }), { initialProps: { locBetween: "a,b" } });
+    rerender({ locBetween: "a,c" });
+
+    await act(async () => newer.resolve({ travels: [{ _id: "newer" }] }));
+    await act(async () => {
+      if (outcome === "resolves") older.resolve({ travels: [{ _id: "older" }] });
+      else older.reject(new Error("Network Error"));
+    });
+
+    expect(result.current.travels.travels).toEqual([{ _id: "newer" }]);
+    expect(result.current.error).toBeNull();
+    expect(result.current.loading).toBe(false);
+  });
+
+  it("keeps loading until the newest request answers", async () => {
+    const older = deferred();
+    travelServiceMock.getAll.mockReturnValueOnce(older.promise).mockReturnValueOnce(deferred().promise);
+    const { result, rerender } = renderHook(({ locBetween }) => useTravels({ locBetween }), { initialProps: { locBetween: "a,b" } });
+    rerender({ locBetween: "a,c" });
+
+    await act(async () => older.resolve({ travels: [{ _id: "older" }] }));
+
+    expect(result.current.travels.travels).toEqual([]);
+    expect(result.current.loading).toBe(true);
   });
 });
 
@@ -73,11 +124,11 @@ describe("useTravels load errors", () => {
     expect(result.current.loading).toBe(false);
 
     travelServiceMock.getAll.mockResolvedValue({ travels: [{ _id: "travel-1" }] });
-    act(() => result.current.retry(["cross-1"]));
+    act(() => result.current.retry());
 
     await waitFor(() => expect(result.current.error).toBeNull());
     expect(result.current.travels.travels).toHaveLength(1);
-    expect(travelServiceMock.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ crossIds: ["cross-1"] }));
+    expect(travelServiceMock.getAll).toHaveBeenCalledTimes(2);
   });
 
   it.each(["update", "delete"] as const)("throws %s failures without reporting a load error", async (method) => {

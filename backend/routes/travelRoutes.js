@@ -23,7 +23,6 @@ router.get('/find', findTravels)
 router.get('/find-last', findLastTravel)
 router.get('/suggest-destination', suggestDestination)
 
-router.post('/v2', getAllTravels)
 router.post('/find-any', findAnyTravelsToCPs)
 
 router.post('/', createTravel);

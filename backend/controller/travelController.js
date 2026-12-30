@@ -2,6 +2,7 @@ import Travel from "../models/Travel.js";
 import { getDateFrom, getDateTo, withWeight } from "../utils/index.js";
 import { calculateByLineStats, calculateTravelStats, enrichTravels } from "../services/travelService.js";
 import { useCorrectUser } from "../helpers/useCorrectUser.js";
+import { buildBetweenFilter, parseLocBetween } from "../helpers/locBetween.js";
 import { TravelRules } from "../domain/travelRules.js";
 import { BusinessRuleError } from "../error/businessRuleError.js";
 import { Money } from "../domain/value-objects/Money.js";
@@ -19,16 +20,22 @@ const sendBusinessRuleError = (res, error) => res.status(400).json({
 export const getAllTravels = (req, res) => {
   const dateFrom = getDateFrom(req)
   const dateTo = getDateTo(req)
-  const crosses = req.body?.crossIds ?? []
-  const { sortingField = DEFAULT_SORTING_FIELD, userId, locFrom, locTo, modeOfTransport, statsOnly, skipStats, includeByLine, limit } = req.query
+  const { sortingField = DEFAULT_SORTING_FIELD, userId, locFrom, locTo, locBetween, modeOfTransport, statsOnly, skipStats, includeByLine, limit } = req.query
+  const betweenIds = parseLocBetween(locBetween)
+
+  if (locBetween !== undefined && (!betweenIds || locFrom || locTo)) {
+    return res.status(400).json({
+      message: 'locBetween must be two location IDs separated by a comma, without locFrom or locTo'
+    });
+  }
 
   // Fetch all travels with populated origin and destination (Location) fields
   Travel.find({
     ...useCorrectUser(userId),
     startTime: { $gte: dateFrom, $lte: dateTo },
-    ...(crosses.length > 0 && { crosses: { $in: crosses } }),
     ...(locFrom && { origin: locFrom }),
     ...(locTo && { destination: locTo }),
+    ...(betweenIds && buildBetweenFilter(betweenIds)),
     ...(modeOfTransport && { modeOfTransport })
   }).populate('origin destination crosses').sort({ startTime: -1 }).then(travels => {
     const enrichedTravels = enrichTravels(travels);

@@ -17,7 +17,7 @@ const PAGE_CLASS_NAME = "mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-gray-50 dark:bg-gr
 const LinesExplorer = () => {
   const t = useTranslations("Lines");
   const tableRef = useRef<HTMLDivElement>(null);
-  const { travels: travelsData, error, loading, updateTravel, deleteTravel } = useTravels('duration', '', '', 'bus', true);
+  const { travels: travelsData, error, loading, updateTravel, deleteTravel } = useTravels({ modeOfTransport: 'bus', includeByLine: true });
   const { filteredTravels, appliedFilter, onFilter } = useTravelFilter(travelsData.travels);
   const byLine = travelsData.stats?.byLine ?? [];
   const totalRides = byLine.reduce((sum, stat) => sum + stat.count, 0);
