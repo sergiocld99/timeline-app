@@ -76,6 +76,8 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
     scrollToTable();
   };
 
+  // Without rows, the footer totals would read as zero travels instead of unknown.
+  const isLoadFailedEmpty = hasLoadError && travels.length === 0;
   const placesCount = stats?.placesVisited?.count || 0;
   const isGold = !hasLoadError && daysRange > 0 && daysRange < 35 && placesCount >= 12;
 
@@ -143,21 +145,25 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
             {t(isLoading ? "Common.loading" : "Travels.noTravelsFound")}
           </div>
         )}
-        <div className="hidden lg:block">
-          <TravelTableContent
-            travels={sortedTravels}
-            pageItems={pageItems}
-            stats={stats}
-            onUpdate={onUpdateTravel}
-            onDelete={onDeleteTravel}
-            isCollapsed={isCollapsed}
-            isGold={isGold}
-            source={source}
-          />
-        </div>
-        <div className="lg:hidden">
-          <TravelListContent travels={pageItems} stats={stats} isCollapsed={isCollapsed} />
-        </div>
+        {!isLoadFailedEmpty && (
+          <>
+            <div className="hidden lg:block">
+              <TravelTableContent
+                travels={sortedTravels}
+                pageItems={pageItems}
+                stats={stats}
+                onUpdate={onUpdateTravel}
+                onDelete={onDeleteTravel}
+                isCollapsed={isCollapsed}
+                isGold={isGold}
+                source={source}
+              />
+            </div>
+            <div className="lg:hidden">
+              <TravelListContent travels={pageItems} stats={stats} isCollapsed={isCollapsed} />
+            </div>
+          </>
+        )}
         {!isCollapsed && <TravelTablePagination page={page} totalPages={totalPages} onPrev={handlePrev} onNext={handleNext} onGoToPage={handleGoToPage} className="justify-center" />}
       </CardContent>
     </Card>
