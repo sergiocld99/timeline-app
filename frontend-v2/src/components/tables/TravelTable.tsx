@@ -77,7 +77,7 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
   };
 
   const placesCount = stats?.placesVisited?.count || 0;
-  const isGold = daysRange > 0 && daysRange < 35 && placesCount >= 12;
+  const isGold = !hasLoadError && daysRange > 0 && daysRange < 35 && placesCount >= 12;
 
   const handleExportCsv = async () => {
     try {
@@ -97,7 +97,8 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
   return (
     <Card ref={tableRef} className={cn(
       "w-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-300",
-      isGold && "border-2 border-amber-400 dark:border-amber-400 bg-amber-50/20 dark:bg-amber-950/20 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+      isGold && "border-2 border-amber-400 dark:border-amber-400 bg-amber-50/20 dark:bg-amber-950/20 shadow-[0_0_20px_rgba(245,158,11,0.15)]",
+      hasLoadError && "border-2 border-red-400 dark:border-red-500 bg-red-50 dark:bg-red-950/40"
     )}>
       <CardHeader className="grid grid-cols-[1fr_auto_1fr] items-center space-y-0 pb-2 gap-2">
         <div className="col-start-1 flex items-center gap-2">
