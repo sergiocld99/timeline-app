@@ -26,6 +26,7 @@ import DateRangeSelector from '../selectors/DateRangeSelector';
 import TravelListContent from '../mobile/TravelListContent';
 import CrossSelector, { FILTER_ALL } from "../selectors/CrossSelector";
 import TravelSortSelector, { sortTravels, type TravelSortOption } from "../selectors/TravelSortSelector";
+import SectionErrorBoundary from "../widgets/SectionErrorBoundary";
 
 import TravelTableContent from './TravelTableContent';
 import TravelTablePagination from './TravelTablePagination';
@@ -146,7 +147,8 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
           </div>
         )}
         {!isLoadFailedEmpty && (
-          <>
+          // Only the rows: a travel that breaks them can be left out with another date range.
+          <SectionErrorBoundary resetKey={pageItems}>
             <div className="hidden lg:block">
               <TravelTableContent
                 travels={sortedTravels}
@@ -162,7 +164,7 @@ const TravelTable = ({ travels, stats: initialStats, onUpdateTravel, onDeleteTra
             <div className="lg:hidden">
               <TravelListContent travels={pageItems} stats={stats} isCollapsed={isCollapsed} />
             </div>
-          </>
+          </SectionErrorBoundary>
         )}
         {!isCollapsed && <TravelTablePagination page={page} totalPages={totalPages} onPrev={handlePrev} onNext={handleNext} onGoToPage={handleGoToPage} className="justify-center" />}
       </CardContent>

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import PresentialWorkAlert from "@/components/widgets/PresentialWorkAlert";
+import SectionErrorBoundary from "@/components/widgets/SectionErrorBoundary";
 import TravelBarStats from "@/components/charts/TravelBarStats";
 import TravelCalendarStats from "@/components/charts/TravelCalendarStats";
 import TravelPieStats from "@/components/charts/TravelPieStats";
@@ -41,6 +42,7 @@ const TravelMap = dynamic(() => import("@/components/map/TravelMap"), {
 });
 
 const TravelsPageClient = () => {
+  const t = useTranslations("Travels");
   const { travels: travelsData, error, loading, retry, updateTravel, deleteTravel } = useTravels();
   const { travels, stats } = travelsData;
 
@@ -67,16 +69,20 @@ const TravelsPageClient = () => {
       <div className="space-y-6">
         <PresentialWorkAlert />
         <div className="hidden lg:block">
-          <TravelStatsSummary travels={filteredTravels} initialStats={stats} />
+          <SectionErrorBoundary resetKey={filteredTravels} className="flex-row justify-center py-0">
+            <TravelStatsSummary travels={filteredTravels} initialStats={stats} />
+          </SectionErrorBoundary>
         </div>
         <div className="hidden lg:flex gap-8">
-          <TravelMap
-            travels={filteredTravels}
-            isFiltered={!!appliedFilter}
-            stats={stats}
-            isAnimating={showAnimatedTimeline}
-            currentTimeMinutes={currentTimeMinutes}
-          />
+          <SectionErrorBoundary title={t("map")} resetKey={filteredTravels} className="w-2/10">
+            <TravelMap
+              travels={filteredTravels}
+              isFiltered={!!appliedFilter}
+              stats={stats}
+              isAnimating={showAnimatedTimeline}
+              currentTimeMinutes={currentTimeMinutes}
+            />
+          </SectionErrorBoundary>
           <div className="w-8/10 relative">
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
               <BarViewBtn handleClick={() => setStatsView("bar")} isActive={statsView === "bar"} />
@@ -86,16 +92,18 @@ const TravelsPageClient = () => {
               <AnimateTimelineBtn handleClick={handleAnimateClick} isActive={showAnimatedTimeline} />
               <CurrentTimeBtn handleClick={handleCurrentTimeClick} isActive={currentTimeMinutes !== null} />
             </div>
-            {statsView === "bar" && <TravelBarStats travels={filteredTravels} onFilter={onFilter} cardClassName="w-full" options={{
-              backendHome: stats?.home,
-              appliedFilter: appliedFilter
-            }} />}
-            {statsView === "line" && <TravelLineStats travels={filteredTravels} onFilter={onFilter} />}
-            {statsView === "circular" && <TravelPieStats travels={filteredTravels} onFilter={onFilter} />}
-            {statsView === "calendar" && <TravelCalendarStats travels={filteredTravels} onFilter={onFilter} options={{
-              backendHome: stats?.home,
-              appliedFilter: appliedFilter
-            }} />}
+            <SectionErrorBoundary key={statsView} title={t("charts")} resetKey={filteredTravels} className="min-h-87">
+              {statsView === "bar" && <TravelBarStats travels={filteredTravels} onFilter={onFilter} cardClassName="w-full" options={{
+                backendHome: stats?.home,
+                appliedFilter: appliedFilter
+              }} />}
+              {statsView === "line" && <TravelLineStats travels={filteredTravels} onFilter={onFilter} />}
+              {statsView === "circular" && <TravelPieStats travels={filteredTravels} onFilter={onFilter} />}
+              {statsView === "calendar" && <TravelCalendarStats travels={filteredTravels} onFilter={onFilter} options={{
+                backendHome: stats?.home,
+                appliedFilter: appliedFilter
+              }} />}
+            </SectionErrorBoundary>
           </div>
         </div>
         <TravelTable

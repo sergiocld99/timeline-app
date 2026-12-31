@@ -1,3 +1,5 @@
+import type { FocusEvent } from "react";
+
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,19 +30,46 @@ describe("useCarousel", () => {
     expect(result.current).toMatchObject({ active: 0, previous: 2 });
   });
 
-  it("stops while paused and gives the slide its full time afterwards", () => {
-    const { result, rerender } = renderHook(({ isPaused }) => useCarousel(3, 1000, isPaused), { initialProps: { isPaused: false } });
+  it("stops while hovered and gives the slide its full time afterwards", () => {
+    const { result } = renderHook(() => useCarousel(3, 1000));
 
     advance(900);
-    rerender({ isPaused: true });
+    act(() => result.current.pauseHandlers.onMouseEnter());
     advance(5000);
     expect(result.current.active).toBe(0);
 
-    rerender({ isPaused: false });
+    act(() => result.current.pauseHandlers.onMouseLeave());
     advance(900);
     expect(result.current.active).toBe(0);
     advance(100);
     expect(result.current.active).toBe(1);
+  });
+
+  it("stops only for keyboard focus", () => {
+    const { result } = renderHook(() => useCarousel(3, 1000));
+    const focus = (isVisible: boolean) => act(() => {
+      result.current.pauseHandlers.onFocus({ target: { matches: () => isVisible } } as unknown as FocusEvent);
+    });
+
+    focus(false);
+    advance(1000);
+    expect(result.current.active).toBe(1);
+
+    focus(true);
+    advance(5000);
+    expect(result.current.active).toBe(1);
+
+    act(() => result.current.pauseHandlers.onBlur());
+    advance(1000);
+    expect(result.current.active).toBe(2);
+  });
+
+  it("starts at the given slide without a leaving one", () => {
+    const { result } = renderHook(() => useCarousel(3, 1000, { initialIndex: 2 }));
+    expect(result.current).toMatchObject({ active: 2, previous: null });
+
+    advance(1000);
+    expect(result.current).toMatchObject({ active: 0, previous: 2 });
   });
 
   it("stops while the tab is hidden and gives the slide its full time on return", () => {

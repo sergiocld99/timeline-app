@@ -13,7 +13,7 @@ vi.mock("@/contexts/DateRangeContext", () => ({
 }));
 vi.mock("@/contexts/UserContext", () => ({ useUser: () => ({ currentUser: null }) }));
 vi.mock("@/hooks/useTravelStats", () => ({ useTravelStats: () => ({ stats: undefined }) }));
-vi.mock("@/components/selectors/DateRangeSelector", () => ({ default: () => null }));
+vi.mock("@/components/selectors/DateRangeSelector", () => ({ default: () => <div data-testid="dates" /> }));
 vi.mock("@/components/selectors/CrossSelector", () => ({ default: () => null, FILTER_ALL: "all" }));
 vi.mock("@/components/selectors/TravelSortSelector", () => ({
   default: () => null,
@@ -21,7 +21,10 @@ vi.mock("@/components/selectors/TravelSortSelector", () => ({
 }));
 vi.mock("@/components/mobile/TravelListContent", () => ({ default: () => null }));
 vi.mock("@/components/tables/TravelTableContent", () => ({
-  default: ({ travels }: { travels: Travel[] }) => <div data-testid="rows">{travels.length}</div>,
+  default: ({ travels }: { travels: Travel[] }) => {
+    if (travels.some(({ _id }) => _id === "broken")) throw new Error("rows failed");
+    return <div data-testid="rows">{travels.length}</div>;
+  },
 }));
 
 const travel = { _id: "travel-1" } as Travel;
@@ -63,4 +66,17 @@ describe("TravelTable load states", () => {
     expect(screen.getByTestId("rows").textContent).toBe("1");
     expect(screen.getByRole("button", { name: "Actions.retry" }).hasAttribute("disabled")).toBe(true);
   });
+});
+
+it("keeps the date selector when the rows fail, and recovers with other travels", () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { rerender } = render(<TravelTable travels={[travel, { _id: "broken" } as Travel]} />);
+
+  expect(screen.getByRole("alert").textContent).toContain("Errors.section");
+  expect(screen.getByTestId("dates")).toBeTruthy();
+
+  rerender(<TravelTable travels={[travel]} />);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByTestId("rows").textContent).toBe("1");
+  consoleError.mockRestore();
 });
