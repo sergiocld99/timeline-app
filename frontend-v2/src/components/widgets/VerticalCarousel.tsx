@@ -2,10 +2,10 @@
 
 import type { CarouselItem } from "@/types/carousel";
 
-import { useState } from "react";
-
 import useCarousel from "@/hooks/useCarousel";
 import { cn } from "@/lib/utils";
+
+import CarouselSlides from "./CarouselSlides";
 
 type Props = {
   items: CarouselItem[];
@@ -13,9 +13,7 @@ type Props = {
 };
 
 const VerticalCarousel = ({ items, intervalMs = 6000 }: Props) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const { active, previous, goTo } = useCarousel(items.length, intervalMs, isHovered || isFocused);
+  const { active, previous, goTo, pauseHandlers } = useCarousel(items.length, intervalMs);
 
   if (items.length === 0) return null;
 
@@ -36,35 +34,16 @@ const VerticalCarousel = ({ items, intervalMs = 6000 }: Props) => {
     </button>
   );
 
-  const renderItem = ({ key, content }: CarouselItem, index: number) => {
-    if (index !== active && index !== previous) return null;
-
-    const isLeaving = index === previous;
-    return (
-      <div
-        key={key}
-        inert={isLeaving}
-        className={cn(
-          "absolute inset-0 pb-1 flex items-center whitespace-nowrap duration-500 ease-in-out",
-          isLeaving && "animate-out slide-out-to-top fade-out fill-mode-forwards motion-reduce:hidden",
-          !isLeaving && previous !== null && "animate-in slide-in-from-bottom fade-in motion-reduce:animate-none"
-        )}
-      >
-        {content}
-      </div>
-    );
-  };
-
   return (
-    <div
-      className="flex items-center gap-3"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={(e) => setIsFocused(e.target.matches(":focus-visible"))}
-      onBlur={() => setIsFocused(false)}
-    >
+    <div className="flex items-center gap-3" {...pauseHandlers}>
       {items.length > 1 && <div className="flex items-center">{items.map(renderDot)}</div>}
-      <div className="relative h-7 flex-1 overflow-hidden">{items.map(renderItem)}</div>
+      <CarouselSlides
+        items={items}
+        active={active}
+        previous={previous}
+        className="h-7 flex-1"
+        slideClassName="pb-1"
+      />
     </div>
   );
 };
