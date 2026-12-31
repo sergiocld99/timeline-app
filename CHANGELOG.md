@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## v0.19.0
-- COD19-001: Suggest the last destination as the origin (#187) [173]
+- COD19-002: Suggest the last destination as the origin (#187) [229]
 
 ## v0.18.0 (2026-12-30)
 - COD18-001: Work on release branches instead of main (#171) [156]
