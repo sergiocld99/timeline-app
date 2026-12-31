@@ -14,6 +14,8 @@ import UserService from "@/services/UserService";
 import VisitService from "@/services/VisitService";
 import { addMinutesToFormDate, getTimeFromCurrent } from "@/utils";
 
+import useLastTravel, { LAST_TRAVEL_KEY } from "./useLastTravel";
+
 const validateFields = (formData: TravelFormData, t: TranslationFn): boolean => {
   if (!formData.origin || !formData.destination) {
     throw new Error(t("messages.validationOriginDestinationRequired"));
@@ -54,6 +56,8 @@ const performCreationForAllUsers = async (formData: TravelFormData, queryClient:
     }
   }
 
+  void queryClient.invalidateQueries({ queryKey: [LAST_TRAVEL_KEY] });
+
   if (errorCount === 0) {
     toast.success(t("messages.travelCreatedAllUsersSuccess", { count: successCount }));
     void queryClient.invalidateQueries({ queryKey: ['travel_stats'] });
@@ -67,6 +71,7 @@ const performCreationForCurrentUser = async (formData: TravelFormData, currentUs
   await TravelService.create(formData, userId);
   const persisted = await VisitService.persistIfNeeded(formData.startTime.split('T')[0], userId);
   void queryClient.invalidateQueries({ queryKey: ['travel_stats'] });
+  void queryClient.invalidateQueries({ queryKey: [LAST_TRAVEL_KEY] });
 
   if (persisted) {
     toast.success(t("messages.travelWithVisitSuccess"));
@@ -98,7 +103,10 @@ const useTravelCreator = () => {
   const [createForAllUsers, setCreateForAllUsers] = useState<boolean>(false);
   const [isSameDay, setIsSameDay] = useState<boolean>(true);
 
-  const [formData, setFormData] = useState<TravelFormData>({
+  const lastTravel = useLastTravel();
+
+  // `origin` stays empty here until the user picks one; `formData` adds the suggestion.
+  const [fields, setFields] = useState<TravelFormData>({
     origin: "",
     destination: "",
     startTime: getTimeFromCurrent(2),
@@ -111,13 +119,18 @@ const useTravelCreator = () => {
     crosses: []
   });
 
+  const formData: TravelFormData = {
+    ...fields,
+    origin: fields.origin || (lastTravel?.destination?._id ?? ""),
+  };
+
   const handleChangeOnSameDay = (name: keyof TravelFormData, value: string) => {
     if (name === 'startTime') {
       // startTime can be edited, so endTime needs to be updated too
       const endTime = getSameDayEndTime(value, formData.endTime)
 
-      setFormData({
-        ...formData,
+      setFields({
+        ...fields,
         startTime: value,
         endTime
       })
@@ -131,8 +144,8 @@ const useTravelCreator = () => {
       // Keep original format for backend (datetime-local), unless the user cleared the field
       value = value ? datePart.concat('T').concat(value) : ""
 
-      setFormData({
-        ...formData,
+      setFields({
+        ...fields,
         endTime: value,
       });
 
@@ -154,7 +167,7 @@ const useTravelCreator = () => {
       });
 
       if (suggestion) {
-        setFormData(prev => {
+        setFields(prev => {
           if (prev.destination) return prev
 
           // The suggested destination brings its typical duration, so we can estimate the endTime too
@@ -204,17 +217,17 @@ const useTravelCreator = () => {
       if (origin && destination && !distance) {
         try {
           // Usamos fetchQuery para aprovechar el cache si ya se pidió antes
-          const lastTravel = await queryClient.fetchQuery({
+          const sameRouteTravel = await queryClient.fetchQuery({
             queryKey: ['last_travel', origin, destination, currentUser?.userId],
             queryFn: () => TravelService.findLastTravel(origin, destination, currentUser?.userId),
             staleTime: 1000 * 60 * 30,
           });
 
-          if (lastTravel) {
-            setFormData(prev => ({
+          if (sameRouteTravel) {
+            setFields(prev => ({
               ...prev,
               destination,
-              distance: lastTravel.distance.toString(),
+              distance: sameRouteTravel.distance.toString(),
             }));
 
             return;
@@ -226,8 +239,8 @@ const useTravelCreator = () => {
       }
     }
 
-    setFormData({
-      ...formData,
+    setFields({
+      ...fields,
       [name]: value,
     });
   };
@@ -260,8 +273,8 @@ const useTravelCreator = () => {
         await performCreationForCurrentUser(formData, currentUser, queryClient, t);
       }
 
-      setFormData({
-        ...formData,
+      setFields({
+        ...fields,
         origin: formData.destination,
         destination: "",
         // Keep the date, blank both hours: forces re-entering the real start hour
@@ -283,8 +296,8 @@ const useTravelCreator = () => {
     if (isSameDay) {
       const endTime = getSameDayEndTime(formData.startTime, formData.endTime)
 
-      setFormData({
-        ...formData,
+      setFields({
+        ...fields,
         endTime
       })
     }
@@ -296,6 +309,7 @@ const useTravelCreator = () => {
     createForAllUsers,
     isSameDay,
     formData,
+    lastTravel,
     setCreateForAllUsers,
     setIsSameDay: handleSameDayCheck,
     handleChange,

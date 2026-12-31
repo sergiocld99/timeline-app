@@ -63,6 +63,16 @@ class TravelService {
     }
   }
 
+  static async getMostRecent(userId?: number): Promise<Travel | null> {
+    const url = new URL(baseUrl);
+    url.searchParams.append("limit", "1");
+    url.searchParams.append("skipStats", "true");
+    if (userId) url.searchParams.append("userId", userId.toString());
+
+    const response = await axios.get<{ travels: Travel[] }>(url.toString());
+    return response.data.travels[0] ?? null;
+  }
+
   static async update(id: string, travelData: Partial<Travel>) {
     try {
       const response = await axios.put<Travel>(`${baseUrl}/${id}`, travelData);

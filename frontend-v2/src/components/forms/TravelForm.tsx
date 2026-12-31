@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useTravelCreator from "@/hooks/useTravelCreator";
 
+import LastTravelHint from "./LastTravelHint";
+
 type Props = {
   locations: Location[]
   crosses: Cross[]
@@ -23,7 +25,7 @@ type Props = {
 const TravelForm = ({ locations, crosses }: Props) => {
   const t = useTranslations("Creator");
   const {
-    formData, handleChange, handleStartTimeChange, handleSubmit,
+    formData, lastTravel, handleChange, handleStartTimeChange, handleSubmit,
     createForAllUsers, setCreateForAllUsers,
     isSameDay, setIsSameDay
   } = useTravelCreator()
@@ -44,6 +46,7 @@ const TravelForm = ({ locations, crosses }: Props) => {
                 onValueChange={(value) => handleChange("origin", value)}
                 placeholder={t("selectOrigin")}
               />
+              {lastTravel && <LastTravelHint lastTravel={lastTravel} origin={formData.origin} />}
             </div>
 
             <div className="space-y-2">
