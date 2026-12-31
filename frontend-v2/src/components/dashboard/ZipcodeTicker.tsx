@@ -33,7 +33,7 @@ const ZipcodeTicker = ({ monthlyStats, currentPlaces, previousPlaces, onActiveZi
 
   const [initialIndex] = useState(() => Math.floor(Math.random() * allZipcodes.length));
   const [isMounted, setIsMounted] = useState(false);
-  const { active, previous, pauseHandlers } = useCarousel(allZipcodes.length, { intervalMs: INTERVAL_MS, initialIndex });
+  const { active, previous, pauseHandlers } = useCarousel(allZipcodes.length, INTERVAL_MS, { initialIndex });
   const activeZipcode = allZipcodes[active] ?? null;
 
   // The random start differs between server and client, so nothing renders until mounted.

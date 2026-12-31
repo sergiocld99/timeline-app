@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("useCarousel", () => {
   it("advances on every interval and loops back to the first slide", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(3, 1000));
     expect(result.current).toMatchObject({ active: 0, previous: null });
 
     advance(1000);
@@ -30,17 +30,8 @@ describe("useCarousel", () => {
     expect(result.current).toMatchObject({ active: 0, previous: 2 });
   });
 
-  it("shows each slide for 6 seconds by default", () => {
-    const { result } = renderHook(() => useCarousel(3));
-
-    advance(5900);
-    expect(result.current.active).toBe(0);
-    advance(100);
-    expect(result.current.active).toBe(1);
-  });
-
   it("stops while hovered and gives the slide its full time afterwards", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(3, 1000));
 
     advance(900);
     act(() => result.current.pauseHandlers.onMouseEnter());
@@ -55,7 +46,7 @@ describe("useCarousel", () => {
   });
 
   it("stops only for keyboard focus", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(3, 1000));
     const focus = (isVisible: boolean) => act(() => {
       result.current.pauseHandlers.onFocus({ target: { matches: () => isVisible } } as unknown as FocusEvent);
     });
@@ -74,7 +65,7 @@ describe("useCarousel", () => {
   });
 
   it("starts at the given slide without a leaving one", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000, initialIndex: 2 }));
+    const { result } = renderHook(() => useCarousel(3, 1000, { initialIndex: 2 }));
     expect(result.current).toMatchObject({ active: 2, previous: null });
 
     advance(1000);
@@ -82,7 +73,7 @@ describe("useCarousel", () => {
   });
 
   it("stops while the tab is hidden and gives the slide its full time on return", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(3, 1000));
 
     advance(900);
     setHidden(true);
@@ -97,7 +88,7 @@ describe("useCarousel", () => {
   });
 
   it("restarts the interval after a manual change", () => {
-    const { result } = renderHook(() => useCarousel(3, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(3, 1000));
 
     advance(900);
     act(() => result.current.goTo(2));
@@ -108,14 +99,14 @@ describe("useCarousel", () => {
   });
 
   it("does not rotate a single slide", () => {
-    const { result } = renderHook(() => useCarousel(1, { intervalMs: 1000 }));
+    const { result } = renderHook(() => useCarousel(1, 1000));
 
     advance(5000);
     expect(result.current).toMatchObject({ active: 0, previous: null });
   });
 
   it("goes back to the first slide when the active one disappears", () => {
-    const { result, rerender } = renderHook(({ count }) => useCarousel(count, { intervalMs: 1000 }), { initialProps: { count: 3 } });
+    const { result, rerender } = renderHook(({ count }) => useCarousel(count, 1000), { initialProps: { count: 3 } });
     act(() => result.current.goTo(2));
 
     rerender({ count: 2 });

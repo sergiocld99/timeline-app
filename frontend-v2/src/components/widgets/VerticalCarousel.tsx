@@ -11,8 +11,10 @@ type Props = {
   items: CarouselItem[];
 };
 
+const INTERVAL_MS = 6000;
+
 const VerticalCarousel = ({ items }: Props) => {
-  const { active, previous, goTo, pauseHandlers } = useCarousel(items.length);
+  const { active, previous, goTo, pauseHandlers } = useCarousel(items.length, INTERVAL_MS);
 
   if (items.length === 0) return null;
 
