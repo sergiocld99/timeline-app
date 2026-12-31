@@ -4,6 +4,7 @@ import type { MonthlyStats, PlacesVisited } from "@/types/travel";
 
 import { useEffect, useMemo, useState } from "react";
 
+import usePageVisible from "@/hooks/usePageVisible";
 import { Link } from "@/i18n/routing";
 
 type Props = {
@@ -40,6 +41,7 @@ const ZipcodeTicker = ({ monthlyStats, currentPlaces, previousPlaces, onActiveZi
   const [index, setIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
   const [isMounted, setIsMounted] = useState(false);
+  const isPageVisible = usePageVisible();
 
   useEffect(() => {
     setIsMounted(true);
@@ -48,15 +50,16 @@ const ZipcodeTicker = ({ monthlyStats, currentPlaces, previousPlaces, onActiveZi
     }
   }, [allZipcodes.length]);
 
+  // Hidden tabs do not paint, so the skipped steps would all animate at once on return.
   useEffect(() => {
-    if (allZipcodes.length <= 1) return;
+    if (!isPageVisible || allZipcodes.length <= 1) return;
 
     const interval = setInterval(() => {
       setIndex((prev) => prev + 1);
     }, 7000);
 
     return () => clearInterval(interval);
-  }, [allZipcodes.length]);
+  }, [allZipcodes.length, isPageVisible]);
 
   // Handle seamless loop jump
   useEffect(() => {
