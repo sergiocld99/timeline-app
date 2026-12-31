@@ -9,11 +9,10 @@ import CarouselSlides from "./CarouselSlides";
 
 type Props = {
   items: CarouselItem[];
-  intervalMs?: number;
 };
 
-const VerticalCarousel = ({ items, intervalMs = 6000 }: Props) => {
-  const { active, previous, goTo, pauseHandlers } = useCarousel(items.length, intervalMs);
+const VerticalCarousel = ({ items }: Props) => {
+  const { active, previous, goTo, pauseHandlers } = useCarousel(items.length);
 
   if (items.length === 0) return null;
 

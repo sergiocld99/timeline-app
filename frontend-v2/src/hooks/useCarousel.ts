@@ -12,7 +12,13 @@ type Position = {
   previous: number | null;
 };
 
-const useCarousel = (count: number, intervalMs: number, initialIndex = 0) => {
+type Options = {
+  intervalMs?: number;
+  /** Only read on the first render. */
+  initialIndex?: number;
+};
+
+const useCarousel = (count: number, { intervalMs = 6000, initialIndex = 0 }: Options = {}) => {
   const [position, setPosition] = useState<Position>({ active: initialIndex, previous: null });
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
