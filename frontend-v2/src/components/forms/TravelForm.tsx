@@ -3,7 +3,7 @@
 import type { Location } from "@/types/location";
 import type { Cross } from "@/types/cross";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { AutocompleteLocation } from "@/components/autocomplete/AutocompleteLocation";
 import { AutocompleteCrosses } from "@/components/autocomplete/AutocompleteCrosses";
@@ -14,6 +14,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useTravelCreator from "@/hooks/useTravelCreator";
+import { extractTime } from "@/utils";
+
+// Stored dates carry Argentina wall-clock digits, so they are shown as UTC.
+const LAST_TRAVEL_DATE = { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" } as const;
 
 type Props = {
   locations: Location[]
@@ -22,8 +26,9 @@ type Props = {
 
 const TravelForm = ({ locations, crosses }: Props) => {
   const t = useTranslations("Creator");
+  const format = useFormatter();
   const {
-    formData, handleChange, handleStartTimeChange, handleSubmit,
+    formData, lastTravel, handleChange, handleStartTimeChange, handleSubmit,
     createForAllUsers, setCreateForAllUsers,
     isSameDay, setIsSameDay
   } = useTravelCreator()
@@ -44,6 +49,14 @@ const TravelForm = ({ locations, crosses }: Props) => {
                 onValueChange={(value) => handleChange("origin", value)}
                 placeholder={t("selectOrigin")}
               />
+              {lastTravel && (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t("lastTravel", {
+                    date: format.dateTime(new Date(lastTravel.endTime), LAST_TRAVEL_DATE),
+                    time: extractTime(lastTravel.endTime),
+                  })}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

@@ -29,8 +29,8 @@ test.afterEach(async ({ request }) => {
 test('can create and delete travel', async ({ page }) => {
   await page.goto('/creator');
 
-  // Select origin
-  await page.locator('button[role="combobox"]').filter({ hasText: 'Select Origin' }).click();
+  // Select origin. Found by its label: it may already show the destination of the last travel
+  await page.locator('label[for="origin"] + div').getByRole('combobox').click();
   await page.getByPlaceholder('Search locations...').fill('Hospital Rivadavia');
   // Dropdown auto-selects and closes when 1 match is found
   await expect(page.locator('button[role="combobox"]').filter({ hasText: 'C1425 - Hospital Rivadavia' })).toBeVisible();

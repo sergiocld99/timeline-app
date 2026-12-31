@@ -238,6 +238,7 @@
     "origin": "Origin",
     "destination": "Destination",
     "selectOrigin": "Select Origin",
+    "lastTravel": "Last travel: {date}, arrived {time}",
     "selectDestination": "Select Destination",
     "startTime": "Start Time",
     "endTime": "End Time",
