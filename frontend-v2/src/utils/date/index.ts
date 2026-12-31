@@ -1,6 +1,6 @@
 import type { TranslationFn } from "@/types/i18n";
 
-import { convertToArgentineTime } from "@/utils";
+import { convertToArgentineTime, getArgentineCurrentTime } from "@/utils";
 import { daysOfWeek } from "@/constants";
 
 export const isAfter = (date: Date, threshold: Date) => {
@@ -71,4 +71,17 @@ export const getDaysRange = (dateFrom: string, dateTo: string) => {
   const to = new Date(dateTo.split('T')[0]);
   const diffTime = to.getTime() - from.getTime();
   return Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+};
+
+/** "today", "yesterday" or "2 days ago" in the given locale, and a short date for any other day. */
+export const formatRecentDay = (dateTime: string, locale: string, now = getArgentineCurrentTime().toISOString()) => {
+  const daysAgo = getDaysRange(dateTime, now) - 1;
+
+  if (daysAgo >= 0 && daysAgo <= 2) {
+    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-daysAgo, "day");
+  }
+
+  // Stored dates carry Argentina wall-clock digits, so they are shown as UTC.
+  return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+    .format(new Date(dateTime));
 };
