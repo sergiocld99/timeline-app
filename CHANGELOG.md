@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## v0.19.0
+- COD19-002: Contain render errors instead of losing the page (#191) [245]
+
 ## v0.18.0 (2026-12-30)
 - COD18-001: Work on release branches instead of main (#171) [156]
 - COD18-010: Migrate charts to Recharts 3 (#157) [1005]
