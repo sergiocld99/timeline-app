@@ -3,14 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import useCarousel from "@/hooks/useCarousel";
 
+import { setHidden } from "../helpers/pageVisibility";
+
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
 beforeEach(() => { vi.useFakeTimers(); });
-
-const setHidden = (hidden: boolean) => act(() => {
-  vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
-  document.dispatchEvent(new Event("visibilitychange"));
-});
 
 afterEach(() => {
   cleanup();

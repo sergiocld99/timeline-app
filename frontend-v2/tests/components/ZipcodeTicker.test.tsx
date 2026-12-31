@@ -5,17 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import ZipcodeTicker from "@/components/dashboard/ZipcodeTicker";
 
+import { setHidden } from "../helpers/pageVisibility";
+
 vi.mock("@/i18n/routing", () => ({ Link: "a" }));
 
 const monthlyStats = { "2026-12": { zipcodes: ["1000", "2000", "3000"] } } as unknown as MonthlyStats;
 const currentPlaces = { zipcodes: ["1000", "2000", "3000"], data: {} } as unknown as PlacesVisited;
 
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
-
-const setHidden = (hidden: boolean) => act(() => {
-  vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
-  document.dispatchEvent(new Event("visibilitychange"));
-});
 
 beforeEach(() => {
   vi.useFakeTimers();
