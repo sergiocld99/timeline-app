@@ -39,10 +39,17 @@
     },
     "select": "Seleccionar..."
   },
+  "Errors": {
+    "section": "Algo falló en esta sección. El resto de la página sigue funcionando.",
+    "page": "No se pudo mostrar esta página",
+    "goHome": "Ir al inicio"
+  },
   "Travels": {
     "title": "Viajes",
     "noTravelsFound": "No se encontraron viajes para el rango de fechas seleccionado :/",
     "loadError": "No se pudieron cargar tus viajes.",
+    "map": "Mapa",
+    "charts": "Gráficos",
     "exportCsv": "Exportar CSV",
     "filterByCross": "Filtrar por cruce...",
     "allCrosses": "Todos los cruces",

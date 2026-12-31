@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
@@ -9,6 +11,7 @@ import { DateRangeProvider } from "@/contexts/DateRangeContext";
 import useTravelFilter from "@/hooks/useTravelFilter";
 import useTravels from "@/hooks/useTravels";
 
+import RetryBtn from "../buttons/RetryBtn";
 import LineRanking from "../lines/LineRanking";
 import TravelTable from "../tables/TravelTable";
 
@@ -17,7 +20,7 @@ const PAGE_CLASS_NAME = "mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-gray-50 dark:bg-gr
 const LinesExplorer = () => {
   const t = useTranslations("Lines");
   const tableRef = useRef<HTMLDivElement>(null);
-  const { travels: travelsData, error, loading, updateTravel, deleteTravel } = useTravels({ modeOfTransport: 'bus', includeByLine: true });
+  const { travels: travelsData, error, loading, retry, updateTravel, deleteTravel } = useTravels({ modeOfTransport: 'bus', includeByLine: true });
   const { filteredTravels, appliedFilter, onFilter } = useTravelFilter(travelsData.travels);
   const byLine = travelsData.stats?.byLine ?? [];
   const totalRides = byLine.reduce((sum, stat) => sum + stat.count, 0);
@@ -38,14 +41,17 @@ const LinesExplorer = () => {
     tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const renderMessage = (message: string) => (
+  const renderMessage = (message: string, action?: ReactNode) => (
     <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      <CardContent className="py-10 text-center text-gray-500 dark:text-gray-400">{message}</CardContent>
+      <CardContent className="flex flex-col items-center gap-3 py-10 text-center text-gray-500 dark:text-gray-400">
+        <p>{message}</p>
+        {action}
+      </CardContent>
     </Card>
   );
 
   if (loading) return <main className={PAGE_CLASS_NAME}>{renderMessage(t("loading"))}</main>;
-  if (error) return <main className={PAGE_CLASS_NAME}>{renderMessage(t("error"))}</main>;
+  if (error) return <main className={PAGE_CLASS_NAME}>{renderMessage(t("error"), <RetryBtn handleClick={retry} />)}</main>;
 
   return (
     <main className={PAGE_CLASS_NAME}>

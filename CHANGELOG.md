@@ -2,6 +2,7 @@
 
 ## v0.19.0
 - COD19-004: Share the carousel with the places ticker (#186) [424]
+- COD19-006: Contain render errors instead of losing the page (#191) [245]
 
 ## v0.18.0 (2026-12-30)
 - COD18-001: Work on release branches instead of main (#171) [156]
