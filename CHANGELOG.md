@@ -1,7 +1,7 @@
 # CHANGELOG
 
 ## v0.19.0
-- COD19-004: Share the carousel with the places ticker (#186) [411]
+- COD19-004: Share the carousel with the places ticker (#186) [424]
 
 ## v0.18.0 (2026-12-30)
 - COD18-001: Work on release branches instead of main (#171) [156]
