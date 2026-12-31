@@ -3,12 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import useCarousel from "@/hooks/useCarousel";
 
+import { setHidden } from "../helpers/pageVisibility";
+
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
 beforeEach(() => { vi.useFakeTimers(); });
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -34,6 +37,21 @@ describe("useCarousel", () => {
     expect(result.current.active).toBe(0);
 
     rerender({ isPaused: false });
+    advance(900);
+    expect(result.current.active).toBe(0);
+    advance(100);
+    expect(result.current.active).toBe(1);
+  });
+
+  it("stops while the tab is hidden and gives the slide its full time on return", () => {
+    const { result } = renderHook(() => useCarousel(3, 1000));
+
+    advance(900);
+    setHidden(true);
+    advance(60000);
+    expect(result.current).toMatchObject({ active: 0, previous: null });
+
+    setHidden(false);
     advance(900);
     expect(result.current.active).toBe(0);
     advance(100);
