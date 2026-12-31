@@ -3,7 +3,7 @@
 import type { Location } from "@/types/location";
 import type { Cross } from "@/types/cross";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { AutocompleteLocation } from "@/components/autocomplete/AutocompleteLocation";
 import { AutocompleteCrosses } from "@/components/autocomplete/AutocompleteCrosses";
@@ -14,8 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useTravelCreator from "@/hooks/useTravelCreator";
-import { extractTime } from "@/utils";
-import { formatRecentDay } from "@/utils/date";
+
+import LastTravelHint from "./LastTravelHint";
 
 type Props = {
   locations: Location[]
@@ -24,7 +24,6 @@ type Props = {
 
 const TravelForm = ({ locations, crosses }: Props) => {
   const t = useTranslations("Creator");
-  const locale = useLocale();
   const {
     formData, lastTravel, handleChange, handleStartTimeChange, handleSubmit,
     createForAllUsers, setCreateForAllUsers,
@@ -47,14 +46,7 @@ const TravelForm = ({ locations, crosses }: Props) => {
                 onValueChange={(value) => handleChange("origin", value)}
                 placeholder={t("selectOrigin")}
               />
-              {lastTravel && (
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {t("lastTravel", {
-                    date: formatRecentDay(lastTravel.endTime, locale),
-                    time: extractTime(lastTravel.endTime),
-                  })}
-                </p>
-              )}
+              {lastTravel && <LastTravelHint lastTravel={lastTravel} origin={formData.origin} />}
             </div>
 
             <div className="space-y-2">
