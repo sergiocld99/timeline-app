@@ -34,9 +34,10 @@ export function AutocompleteLocation({
   const renderLocation = (location: Location) => `${location.zipcode} - ${location.name}`
 
   // Filter locations based on search
-  const filteredLocations = locations.filter((location) =>
-    renderLocation(location).toLowerCase().includes(searchValue.toLowerCase())
+  const filterLocations = (search: string) => locations.filter((location) =>
+    renderLocation(location).toLowerCase().includes(search.toLowerCase())
   )
+  const filteredLocations = filterLocations(searchValue)
 
   // Handle selection
   const handleSelect = (locationId: string) => {
@@ -45,9 +46,15 @@ export function AutocompleteLocation({
     setSearchValue("")
   }
 
-  // Auto-select first location if only one is found
-  if (filteredLocations.length === 1) {
-    handleSelect(filteredLocations[0]._id)
+  // Auto-select when the search leaves one match. Not in render: a single saved location would loop.
+  const handleSearch = (search: string) => {
+    const matches = filterLocations(search)
+
+    if (matches.length === 1) {
+      handleSelect(matches[0]._id)
+    } else {
+      setSearchValue(search)
+    }
   }
 
   const renderFilteredLocation = (location: Location) => (
@@ -77,7 +84,7 @@ export function AutocompleteLocation({
         <Input
           placeholder={t("searchPlaceholder")}
           value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
+          onChange={(e) => handleSearch(e.target.value)}
           className="h-9 mb-2"
           autoFocus
         />
