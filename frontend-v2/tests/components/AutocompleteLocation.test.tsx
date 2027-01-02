@@ -46,4 +46,13 @@ describe("AutocompleteLocation", () => {
     fireEvent.click(screen.getByText("Downtown"));
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith("1");
   });
+
+  it("cannot be opened until there are locations to search", () => {
+    const { rerender } = render(<AutocompleteLocation locations={[]} value="" onValueChange={vi.fn()} />);
+    const combobox = screen.getByRole<HTMLButtonElement>("combobox");
+    expect(combobox.disabled).toBe(true);
+
+    rerender(<AutocompleteLocation locations={[downtown]} value="" onValueChange={vi.fn()} />);
+    expect(combobox.disabled).toBe(false);
+  });
 });
