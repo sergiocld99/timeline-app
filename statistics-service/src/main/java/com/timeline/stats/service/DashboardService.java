@@ -8,6 +8,7 @@ import com.timeline.stats.dto.LocatedTravelDTO;
 import com.timeline.stats.dto.MonthlyStatDTO;
 import com.timeline.stats.dto.PlacesVisitedDTO;
 import com.timeline.stats.dto.StatsContextDTO;
+import com.timeline.stats.dto.TopPlaceDTO;
 import com.timeline.stats.dto.TopRouteDTO;
 import com.timeline.stats.dto.TravelStatsDTO;
 import com.timeline.stats.repository.TravelRepository;
@@ -26,7 +27,7 @@ import java.util.stream.Stream;
 
 /**
  * Service for calculating dashboard-specific statistics: monthly breakdown,
- * top routes and home location, on top of the shared basic stats.
+ * top routes, top places and home location, on top of the shared basic stats.
  */
 @ApplicationScoped
 public class DashboardService {
@@ -45,6 +46,9 @@ public class DashboardService {
   @Inject
   RouteService routeService;
 
+  @Inject
+  TopPlacesService topPlacesService;
+
   /**
    * 1. Obtiene los viajes de userId entre dateFrom y dateTo.
    * 2. Obtiene las locations a partir de esos viajes.
@@ -52,6 +56,7 @@ public class DashboardService {
    * 4. Calcula zipcodes visitados, totales, días y rutas únicas.
    * 5. Calcula los km y zipcodes de cada mes.
    * 6. Calcula las rutas más frecuentes.
+   * 7. Calcula los lugares con más meses visitados, sin la casa.
    */
   public DashboardStatsDTO calculateDashboardStats(Instant dateFrom, Instant dateTo, Integer userId) {
     List<Travel> travels = travelRepository.findByDateRangeAndUser(dateFrom, dateTo, userId);
@@ -104,7 +109,30 @@ public class DashboardService {
       routeService.reorderRoutesAroundHome(topRoutes, home);
     }
 
-    return new DashboardStatsDTO(baseStats, monthlyStats, topRoutes, home);
+    List<TopPlaceDTO> topPlaces = topPlacesService.rankByMonths(monthlyStats, baseStats.placesVisited.data,
+        findHomeZipcode(topRoutes, home, locations));
+
+    DashboardStatsDTO result = new DashboardStatsDTO(baseStats, monthlyStats, topRoutes, topPlaces, home);
+    result.topRoutesWeight = calculateWeight(topRoutes.stream().mapToInt(route -> route.count).sum(), baseStats.count);
+    result.topPlacesWeight = calculateWeight(topPlaces.stream().mapToDouble(TopPlaceDTO::totalKm).sum(),
+        baseStats.totalDistance);
+
+    return result;
+  }
+
+  /** Uses the ID and not the name, because a zipcode may be displayed with another of its places. */
+  private String findHomeZipcode(List<TopRouteDTO> topRoutes, String home, List<Location> locations) {
+    return topRoutes.stream()
+        .filter(route -> route.route.startsWith(home + RouteService.ROUTE_SEPARATOR))
+        .findFirst()
+        .map(route -> route.locationIds.get(0))
+        .flatMap(homeId -> locations.stream().filter(location -> location.id.toHexString().equals(homeId)).findFirst())
+        .map(location -> location.zipcode)
+        .orElse(null);
+  }
+
+  private Double calculateWeight(double part, double total) {
+    return total > 0 ? 100 * part / total : null;
   }
 
   /** Both directions of a trip produce the same route: endpoints are sorted by name, then ID. */

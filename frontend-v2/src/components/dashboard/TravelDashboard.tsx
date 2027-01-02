@@ -20,6 +20,9 @@ const TravelDashboard = ({ stats, prevStats, currentFrom, currentTo }: Props) =>
   const {
     monthlyStats = {},
     topRoutes = [],
+    topPlaces = [],
+    topRoutesWeight,
+    topPlacesWeight,
     count: totalCount,
     totalDistance,
     totalHours,
@@ -28,7 +31,7 @@ const TravelDashboard = ({ stats, prevStats, currentFrom, currentTo }: Props) =>
   } = stats;
 
   // Same rule as the charts above: one month is too little to compare years
-  const comparableStats = Object.keys(monthlyStats).length >= 2 ? prevStats : undefined;
+  const prevRoutesWeight = Object.keys(monthlyStats).length >= 2 ? prevStats?.topRoutesWeight : undefined;
 
   return (
     <div className="bg-[#0a0a0f] text-[#f0f0f8] font-['Syne'] min-h-screen p-6 md:p-12 relative overflow-hidden">
@@ -57,11 +60,11 @@ const TravelDashboard = ({ stats, prevStats, currentFrom, currentTo }: Props) =>
           totalDistance={totalDistance}
           placesVisited={placesVisited}
         />
-        <TopPlacesByMonths monthlyStats={monthlyStats} placesVisited={placesVisited} home={home} totalDistance={totalDistance} />
+        <TopPlacesByMonths topPlaces={topPlaces} weight={topPlacesWeight} monthlyStats={monthlyStats} home={home} />
         <FrequentRoutes
           topRoutes={topRoutes}
-          totalCount={totalCount}
-          prevStats={comparableStats}
+          weight={topRoutesWeight}
+          prevWeight={prevRoutesWeight}
           currentFrom={currentFrom}
           currentTo={currentTo}
         />
