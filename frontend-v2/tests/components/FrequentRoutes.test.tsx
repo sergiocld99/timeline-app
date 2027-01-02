@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import FrequentRoutes from "@/components/dashboard/FrequentRoutes";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { weight: string }) => (values ? `${key} ${values.weight}` : key),
+}));
 vi.mock("@/i18n/routing", () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
 }));
@@ -16,16 +18,29 @@ afterEach(cleanup);
 
 describe("FrequentRoutes", () => {
   it("links each route to its travels in the dashboard's date range", () => {
-    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 3, locationIds: ["a", "b"] }]} {...range} />);
+    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 3, locationIds: ["a", "b"] }]} totalCount={3} {...range} />);
 
     expect(screen.getByRole("link", { name: "A ↔ B" }).getAttribute("href"))
       .toBe("/travels/between/a/b?dateFrom=2026-02-01&dateTo=2026-12-24");
   });
 
   it("shows plain text when the stats service sends no IDs", () => {
-    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 3 }]} {...range} />);
+    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 3 }]} totalCount={3} {...range} />);
 
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByText("A ↔ B")).toBeTruthy();
+  });
+
+  it("shows the share of all travels that the listed routes add up to", () => {
+    const topRoutes = [{ route: "A ↔ B", count: 20 }, { route: "A ↔ C", count: 7 }];
+    render(<FrequentRoutes topRoutes={topRoutes} totalCount={100} {...range} />);
+
+    expect(screen.getByText("topRoutesWeight 27%")).toBeTruthy();
+  });
+
+  it("hides the share when there are no travels to divide by", () => {
+    render(<FrequentRoutes topRoutes={[]} totalCount={0} {...range} />);
+
+    expect(screen.queryByText(/topRoutesWeight/)).toBeNull();
   });
 });

@@ -71,6 +71,10 @@ export const calculateTopPlacesByMonths = (
     }));
 };
 
+/** Km of every cell in the ranking. Each travel counts once, for the place it arrives at. */
+export const calculateRankingKm = (ranking: PlaceMonthRanking[]): number =>
+  ranking.flatMap(place => Object.values(place.kmByMonth)).reduce((sum, km) => sum + km, 0);
+
 // Monthly km are heavily skewed — a single long trip dwarfs a year of commutes and
 // would flatten every other cell. Saturating at the 90th percentile keeps the ramp
 // readable while still adapting to whoever is looking.
