@@ -122,6 +122,8 @@ export function AutocompleteLocation({
         variant="outline"
         role="combobox"
         aria-expanded={open}
+        // A search typed before the locations load would never auto-select its only match
+        disabled={locations.length === 0}
         onClick={(e) => {
           e.preventDefault()
           setOpen(!open)
