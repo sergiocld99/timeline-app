@@ -1,6 +1,10 @@
 "use client";
 
+import type { FocusEvent } from "react";
+
 import { useEffect, useState } from "react";
+
+import usePageVisible from "./usePageVisible";
 
 type Position = {
   active: number;
@@ -8,8 +12,17 @@ type Position = {
   previous: number | null;
 };
 
-const useCarousel = (count: number, intervalMs: number, isPaused = false) => {
-  const [position, setPosition] = useState<Position>({ active: 0, previous: null });
+type Options = {
+  /** Only read on the first render. */
+  initialIndex?: number;
+};
+
+const useCarousel = (count: number, intervalMs: number, { initialIndex = 0 }: Options = {}) => {
+  const [position, setPosition] = useState<Position>({ active: initialIndex, previous: null });
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isPageVisible = usePageVisible();
+  const isPaused = isHovered || isFocused || !isPageVisible;
 
   // The slide count can shrink while a filter reloads the stats.
   const active = position.active < count ? position.active : 0;
@@ -31,7 +44,15 @@ const useCarousel = (count: number, intervalMs: number, isPaused = false) => {
     return () => clearTimeout(timeoutId);
   }, [active, count, intervalMs, isPaused]);
 
-  return { active, previous, goTo };
+  /** Spread on the carousel container to stop it while the user points at or tabs into it. */
+  const pauseHandlers = {
+    onMouseEnter: () => setIsHovered(true),
+    onMouseLeave: () => setIsHovered(false),
+    onFocus: (e: FocusEvent) => setIsFocused(e.target.matches(":focus-visible")),
+    onBlur: () => setIsFocused(false),
+  };
+
+  return { active, previous, goTo, pauseHandlers };
 };
 
 export default useCarousel;
