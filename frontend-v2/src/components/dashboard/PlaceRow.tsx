@@ -1,13 +1,13 @@
 "use client";
 
-import type { PlaceMonthRanking } from "@/types/travel";
+import type { TopPlace } from "@/types/travel";
 
 import { ACCENT1, ACCENT3 } from "@/constants/colors";
 import { Link } from "@/i18n/routing";
 import { getCellOpacity } from "@/utils/chart";
 
 type Props = {
-  place: PlaceMonthRanking;
+  place: TopPlace;
   rank: number;
   monthKeys: string[];
   fullOpacityKm: number;

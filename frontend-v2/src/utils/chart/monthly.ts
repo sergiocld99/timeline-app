@@ -1,4 +1,4 @@
-import type { MonthlyStats, PlaceMonthRanking, PlacesVisited } from "@/types/travel";
+import type { TopPlace } from "@/types/travel";
 
 import { ACCENT1, MUTED, WARNING } from "@/constants/colors";
 
@@ -39,47 +39,11 @@ export const getMonthlyBarStyling = (
   return { fill, opacity };
 };
 
-/** Km of every cell in the ranking. Each travel counts once, for the place it arrives at. */
-export const calculateRankingKm = (ranking: PlaceMonthRanking[]): number =>
-  ranking.flatMap(place => Object.values(place.kmByMonth)).reduce((sum, km) => sum + km, 0);
-
-// Ranks places by how many distinct months they appear in across monthlyStats, then
-// by km, excluding the backend-calculated home (it dominates every ranking otherwise).
-export const calculateTopPlacesByMonths = (
-  monthlyStats: MonthlyStats,
-  placesData: PlacesVisited["data"],
-  home: string | undefined,
-  limit = 5
-): PlaceMonthRanking[] => {
-  const monthKeysByPlace: Record<string, string[]> = {};
-
-  Object.entries(monthlyStats).forEach(([monthKey, { zipcodes }]) => {
-    zipcodes.forEach(zipcode => {
-      if (!monthKeysByPlace[zipcode]) { monthKeysByPlace[zipcode] = []; }
-      monthKeysByPlace[zipcode].push(monthKey);
-    });
-  });
-
-  return Object.entries(monthKeysByPlace)
-    .filter(([zipcode]) => placesData?.[zipcode]?.name !== home)
-    .map(([zipcode, monthKeys]) => ({
-      zipcode,
-      monthKeys,
-      kmByMonth: Object.fromEntries(
-        monthKeys.map(monthKey => [monthKey, monthlyStats[monthKey].kmByZipcode?.[zipcode] ?? 0])
-      ),
-      name: placesData?.[zipcode]?.name || zipcode,
-      id: placesData?.[zipcode]?.id
-    }))
-    .sort((a, b) => b.monthKeys.length - a.monthKeys.length || calculateRankingKm([b]) - calculateRankingKm([a]))
-    .slice(0, limit);
-};
-
 // Monthly km are heavily skewed — a single long trip dwarfs a year of commutes and
 // would flatten every other cell. Saturating at the 90th percentile keeps the ramp
 // readable while still adapting to whoever is looking.
-export const calculateKmOpacityCeiling = (ranking: PlaceMonthRanking[]): number => {
-  const values = ranking
+export const calculateKmOpacityCeiling = (topPlaces: TopPlace[]): number => {
+  const values = topPlaces
     .flatMap(place => Object.values(place.kmByMonth))
     .filter(km => km > 0)
     .sort((a, b) => a - b);

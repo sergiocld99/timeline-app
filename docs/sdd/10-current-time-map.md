@@ -6,7 +6,7 @@ Desktop-only companion to the animated timeline on the Travels page. A new butto
 
 ## 🎯 Objective
 
-Answer "where would each of my travels be right now?" with a single enriched field per travel, so every client (web, Android, etc.) can compare against its current time without re-deriving the wall-clock window from timestamps. The backend already enriches `Travel` responses; this feature adds `timeWindow` there and lets the frontend only compare the current minute and interpolate along the populated waypoints. No new route or storage is needed.
+Answer "where would each of my travels be right now?" with a single enriched field per travel, so every client can compare against its current time without re-deriving the wall-clock window from timestamps. The backend already enriches `Travel` responses; this feature adds `timeWindow` there and lets the frontend only compare the current minute and interpolate along the populated waypoints. No new route or storage is needed.
 
 ## 🏗️ Proposed Architecture
 

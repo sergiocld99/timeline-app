@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.timeline.stats.dto.DashboardStatsDTO;
 import com.timeline.stats.dto.StatsRequestDTO;
+import com.timeline.stats.dto.TopPlaceDTO;
 import com.timeline.stats.dto.TopRouteDTO;
 import com.timeline.stats.dto.TravelDTO;
 import com.timeline.stats.dto.TravelStatsDTO;
@@ -76,7 +77,10 @@ public class StatsResourceTest {
     PlacesVisitedDTO placesVisitedDTO = new PlacesVisitedDTO(Set.of("12345"));
     TravelStatsDTO baseStats = new TravelStatsDTO(2, 30.0, 120.0, 15.0, 25.0, placesVisitedDTO, 2, 1);
     DashboardStatsDTO responseStats = new DashboardStatsDTO(baseStats, java.util.Map.of(),
-        List.of(new TopRouteDTO("Casa ↔ Trabajo", 2)), "Casa");
+        List.of(new TopRouteDTO("Casa ↔ Trabajo", 2)),
+        List.of(new TopPlaceDTO("B2000", "Trabajo", "trabajo-id", List.of("2026-01"), java.util.Map.of("2026-01", 30.0))),
+        "Casa");
+    responseStats.topPlacesWeight = 50.0;
 
     when(dashboardService.calculateDashboardStats(any(), any(), any())).thenReturn(responseStats);
 
@@ -90,7 +94,11 @@ public class StatsResourceTest {
         .statusCode(200)
         .body("count", is(2))
         .body("home", is("Casa"))
-        .body("topRoutes[0].route", is("Casa ↔ Trabajo"));
+        .body("topRoutes[0].route", is("Casa ↔ Trabajo"))
+        .body("topPlaces[0].zipcode", is("B2000"))
+        .body("topPlaces[0].monthKeys[0]", is("2026-01"))
+        .body("topPlaces[0].kmByMonth.'2026-01'", is(30.0f))
+        .body("topPlacesWeight", is(50.0f));
   }
 
   @Test

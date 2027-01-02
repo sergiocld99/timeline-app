@@ -50,8 +50,6 @@ export type MonthlyStatItem = {
   minutes: number;
   count: number;
   zipcodes: string[];
-  // Km credited to each zipcode as a travel destination (see calculateTravelStats).
-  kmByZipcode?: Record<string, number>;
 }
 
 export type MonthlyStats = Record<string, MonthlyStatItem>;
@@ -98,10 +96,10 @@ export type RouteSummary = {
   averageDistance: number;
 }
 
-export type PlaceMonthRanking = {
+export type TopPlace = {
   zipcode: string;
   name: string;
-  id?: string;
+  id: string | null;
   // Months where this place was visited, and the km credited to it in each.
   monthKeys: string[];
   kmByMonth: Record<string, number>;
@@ -126,6 +124,10 @@ export type TravelStats = {
   }
   monthlyStats?: MonthlyStats
   topRoutes?: TopRoute[]
+  topPlaces?: TopPlace[]
+  // Share of all travels and of the total km, in percentage. Null when there is nothing to divide by.
+  topRoutesWeight?: number | null
+  topPlacesWeight?: number | null
   home?: string
   byLine?: StatByLine[]
   records?: TravelRecords

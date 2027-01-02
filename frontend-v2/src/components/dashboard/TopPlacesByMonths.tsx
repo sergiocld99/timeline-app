@@ -1,6 +1,6 @@
 "use client";
 
-import type { MonthlyStats, PlacesVisited } from "@/types/travel";
+import type { MonthlyStats, TopPlace } from "@/types/travel";
 
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -8,44 +8,34 @@ import { useMemo } from "react";
 import { ACCENT3 } from "@/constants/colors";
 import { Link } from "@/i18n/routing";
 import { getFixedPercentage } from "@/utils";
-import { calculateKmOpacityCeiling, calculateRankingKm, calculateTopPlacesByMonths } from "@/utils/chart/monthly";
+import { calculateKmOpacityCeiling } from "@/utils/chart/monthly";
 import { toShortMonthKey } from "@/utils/date";
 import { getMonthDateRangeSearch } from "@/utils/dateRange";
 
 import PlaceRow from "./PlaceRow";
 
 type Props = {
+  topPlaces: TopPlace[];
+  weight?: number | null;
   monthlyStats: MonthlyStats;
-  placesVisited: PlacesVisited;
   home?: string;
-  totalDistance: number;
 };
 
-const TOP_PLACES_LIMIT = 7;
-
-const TopPlacesByMonths = ({ monthlyStats, placesVisited, home, totalDistance }: Props) => {
+const TopPlacesByMonths = ({ topPlaces, weight, monthlyStats, home }: Props) => {
   const t = useTranslations("Dashboard");
   const tMonths = useTranslations("MonthsShort");
-
-  const ranking = useMemo(
-    () => calculateTopPlacesByMonths(monthlyStats, placesVisited.data, home, TOP_PLACES_LIMIT),
-    [monthlyStats, placesVisited, home]
-  );
 
   const sortedMonthKeys = useMemo(
     () => Object.keys(monthlyStats).sort((a, b) => a.localeCompare(b)),
     [monthlyStats]
   );
 
-  const fullOpacityKm = useMemo(() => calculateKmOpacityCeiling(ranking), [ranking]);
+  const fullOpacityKm = useMemo(() => calculateKmOpacityCeiling(topPlaces), [topPlaces]);
 
-  const rankingKm = useMemo(() => calculateRankingKm(ranking), [ranking]);
+  if (topPlaces.length === 0) return null;
 
-  if (ranking.length === 0) return null;
-
-  // Older stats service versions send no km per place, so there is no weight to show
   const subtitle = [
-    rankingKm > 0 && totalDistance > 0 && t("topPlacesWeight", { weight: getFixedPercentage(100 * rankingKm / totalDistance) }),
+    weight != null && t("topPlacesWeight", { weight: getFixedPercentage(weight) }),
     home && t("homeExcluded")
   ].filter(Boolean).join(" · ");
 
@@ -74,12 +64,12 @@ const TopPlacesByMonths = ({ monthlyStats, placesVisited, home, totalDistance }:
           className="grid gap-1 h-full"
           style={{
             gridTemplateColumns: `3.5rem repeat(${sortedMonthKeys.length}, minmax(1.25rem, 1fr))`,
-            gridTemplateRows: `auto repeat(${ranking.length}, 1fr)`
+            gridTemplateRows: `auto repeat(${topPlaces.length}, 1fr)`
           }}
         >
           <div />
           {sortedMonthKeys.map(renderMonthHeader)}
-          {ranking.map((place, rank) => (
+          {topPlaces.map((place, rank) => (
             <PlaceRow
               key={place.zipcode}
               place={place}
