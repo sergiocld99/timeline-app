@@ -39,17 +39,24 @@ describe("FrequentRoutes", () => {
     expect(screen.getByText("topRoutesWeight 27%")).toBeTruthy();
   });
 
-  it("compares the share with the one of the previous year, in percentage points", () => {
+  it.each([
+    { count: 27, text: "topRoutesWeightDiff 13 less", arrow: /trending-down/ },
+    { count: 50, text: "topRoutesWeightDiff 10 more", arrow: /trending-up/ },
+    { count: 40, text: "topRoutesWeightDiff 0 same", arrow: /^$/ },
+  ])("compares a $count% share with 40% in the previous year", ({ count, text, arrow }) => {
     const prevStats = { ...EMPTY_TRAVEL_STATS, count: 10, topRoutes: [{ route: "A ↔ D", count: 4 }] };
-    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 27 }]} totalCount={100} prevStats={prevStats} {...range} />);
+    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count }]} totalCount={100} prevStats={prevStats} {...range} />);
 
-    expect(screen.getByText("topRoutesWeight 27% · topRoutesWeightDiff 13 less")).toBeTruthy();
+    const diff = screen.getByText(text);
+    expect(diff.title).toBe("previousYear: 40%");
+    expect(diff.querySelector("svg")?.getAttribute("class") ?? "").toMatch(arrow);
   });
 
   it("does not compare with a previous year without travels", () => {
     render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 27 }]} totalCount={100} prevStats={EMPTY_TRAVEL_STATS} {...range} />);
 
     expect(screen.getByText("topRoutesWeight 27%")).toBeTruthy();
+    expect(screen.queryByText(/topRoutesWeightDiff/)).toBeNull();
   });
 
   it("hides the share when there are no travels to divide by", () => {

@@ -2,6 +2,7 @@
 
 import type { TopRoute, TravelStats } from "@/types/travel";
 
+import { TrendingDown, TrendingUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
@@ -45,6 +46,19 @@ const FrequentRoutes = ({ topRoutes, totalCount, prevStats, currentFrom, current
     );
   };
 
+  const renderWeightDiff = (current: number, previous: number) => {
+    const diff = comparePercentages(current, previous);
+
+    // Dimmer than the weight, like the previous year in the charts above
+    return (
+      <span className="whitespace-nowrap text-[#8a8a9e]" title={`${t("previousYear")}: ${getFixedPercentage(previous)}`}>
+        {t("topRoutesWeightDiff", diff)}
+        {diff.trend === "more" && <TrendingUp className="ml-1 inline size-3.5" />}
+        {diff.trend === "less" && <TrendingDown className="ml-1 inline size-3.5" />}
+      </span>
+    );
+  };
+
   return (
     <div className="bg-[#111118] border border-[#2a2a3a] rounded-sm p-7 relative overflow-hidden before:absolute before:top-0 before:left-0 before:w-[3px] before:h-full before:bg-[#b847ff] animate-in duration-700 delay-600">
       <div className="flex justify-between items-center gap-4 mb-8">
@@ -53,7 +67,7 @@ const FrequentRoutes = ({ topRoutes, totalCount, prevStats, currentFrom, current
           {weight !== null && (
             <span className="font-['Space_Mono'] text-xs text-[#c4c4d4]">
               {t("topRoutesWeight", { weight: getFixedPercentage(weight) })}
-              {prevWeight !== null && ` · ${t("topRoutesWeightDiff", comparePercentages(weight, prevWeight))}`}
+              {prevWeight !== null && <> · {renderWeightDiff(weight, prevWeight)}</>}
             </span>
           )}
         </div>

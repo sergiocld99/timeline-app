@@ -14,7 +14,7 @@
     "viewRouteTravels": "Ver los viajes de esta ruta",
     "topPlacesByMonths": "Lugares con más meses visitados",
     "topRoutesWeight": "{weight} de los viajes",
-    "topRoutesWeightDiff": "{trend, select, more {{points} pp más que el año anterior} less {{points} pp menos que el año anterior} other {igual que el año anterior}}",
+    "topRoutesWeightDiff": "{points, plural, =0 {sin cambios} other {# pp}}",
     "topPlacesWeight": "{weight} de los km totales",
     "homeExcluded": "Se excluye la casa",
     "top5": "Top 5",
