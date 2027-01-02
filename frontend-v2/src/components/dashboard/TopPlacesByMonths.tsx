@@ -7,7 +7,8 @@ import { useMemo } from "react";
 
 import { ACCENT3 } from "@/constants/colors";
 import { Link } from "@/i18n/routing";
-import { calculateKmOpacityCeiling, calculateTopPlacesByMonths } from "@/utils/chart/monthly";
+import { getFixedPercentage } from "@/utils";
+import { calculateKmOpacityCeiling, calculateRankingKm, calculateTopPlacesByMonths } from "@/utils/chart/monthly";
 import { toShortMonthKey } from "@/utils/date";
 import { getMonthDateRangeSearch } from "@/utils/dateRange";
 
@@ -17,11 +18,12 @@ type Props = {
   monthlyStats: MonthlyStats;
   placesVisited: PlacesVisited;
   home?: string;
+  totalDistance: number;
 };
 
 const TOP_PLACES_LIMIT = 7;
 
-const TopPlacesByMonths = ({ monthlyStats, placesVisited, home }: Props) => {
+const TopPlacesByMonths = ({ monthlyStats, placesVisited, home, totalDistance }: Props) => {
   const t = useTranslations("Dashboard");
   const tMonths = useTranslations("MonthsShort");
 
@@ -37,7 +39,15 @@ const TopPlacesByMonths = ({ monthlyStats, placesVisited, home }: Props) => {
 
   const fullOpacityKm = useMemo(() => calculateKmOpacityCeiling(ranking), [ranking]);
 
+  const rankingKm = useMemo(() => calculateRankingKm(ranking), [ranking]);
+
   if (ranking.length === 0) return null;
+
+  // Older stats service versions send no km per place, so there is no weight to show
+  const subtitle = [
+    rankingKm > 0 && totalDistance > 0 && t("topPlacesWeight", { weight: getFixedPercentage(100 * rankingKm / totalDistance) }),
+    home && t("homeExcluded")
+  ].filter(Boolean).join(" · ");
 
   const renderMonthHeader = (monthKey: string) => (
     <Link
@@ -52,9 +62,12 @@ const TopPlacesByMonths = ({ monthlyStats, placesVisited, home }: Props) => {
 
   return (
     <div className="bg-[#111118] border border-[#2a2a3a] rounded-sm p-7 relative overflow-hidden before:absolute before:top-0 before:left-0 before:w-[3px] before:h-full before:bg-[#47ff88] animate-in duration-700 delay-800 flex flex-col">
-      <div className="flex justify-between items-center mb-8">
-        <span className="text-[0.65rem] font-['Space_Mono'] uppercase tracking-[3px] text-[#fff]">{t("topPlacesByMonths")}</span>
-        <span className="text-2xl font-extrabold text-[#47ff88]">{t("top7")}</span>
+      <div className="flex justify-between items-center gap-4 mb-8">
+        <div className="flex flex-col gap-1">
+          <span className="text-[0.65rem] font-['Space_Mono'] uppercase tracking-[3px] text-[#fff]">{t("topPlacesByMonths")}</span>
+          {subtitle && <span className="font-['Space_Mono'] text-xs text-[#c4c4d4]">{subtitle}</span>}
+        </div>
+        <span className="text-2xl font-extrabold whitespace-nowrap text-[#47ff88]">{t("top7")}</span>
       </div>
       <div className="overflow-x-auto flex-1 min-h-0">
         <div

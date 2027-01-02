@@ -39,8 +39,12 @@ export const getMonthlyBarStyling = (
   return { fill, opacity };
 };
 
-// Ranks places by how many distinct months they appear in across monthlyStats,
-// excluding the backend-calculated home (it dominates every ranking otherwise).
+/** Km of every cell in the ranking. Each travel counts once, for the place it arrives at. */
+export const calculateRankingKm = (ranking: PlaceMonthRanking[]): number =>
+  ranking.flatMap(place => Object.values(place.kmByMonth)).reduce((sum, km) => sum + km, 0);
+
+// Ranks places by how many distinct months they appear in across monthlyStats, then
+// by km, excluding the backend-calculated home (it dominates every ranking otherwise).
 export const calculateTopPlacesByMonths = (
   monthlyStats: MonthlyStats,
   placesData: PlacesVisited["data"],
@@ -58,8 +62,6 @@ export const calculateTopPlacesByMonths = (
 
   return Object.entries(monthKeysByPlace)
     .filter(([zipcode]) => placesData?.[zipcode]?.name !== home)
-    .sort(([, a], [, b]) => b.length - a.length)
-    .slice(0, limit)
     .map(([zipcode, monthKeys]) => ({
       zipcode,
       monthKeys,
@@ -68,7 +70,9 @@ export const calculateTopPlacesByMonths = (
       ),
       name: placesData?.[zipcode]?.name || zipcode,
       id: placesData?.[zipcode]?.id
-    }));
+    }))
+    .sort((a, b) => b.monthKeys.length - a.monthKeys.length || calculateRankingKm([b]) - calculateRankingKm([a]))
+    .slice(0, limit);
 };
 
 // Monthly km are heavily skewed — a single long trip dwarfs a year of commutes and
