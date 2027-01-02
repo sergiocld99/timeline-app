@@ -1,6 +1,6 @@
 "use client";
 
-import type { TopRoute } from "@/types/travel";
+import type { TopRoute, TravelStats } from "@/types/travel";
 
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -8,25 +8,28 @@ import { useMemo } from "react";
 import { ACCENT4 } from "@/constants/colors";
 import { Link } from "@/i18n/routing";
 import { getFixedPercentage } from "@/utils";
+import { calculateTopRoutesWeight, comparePercentages } from "@/utils/chart/topRoutes";
 import { buildDateRangeSearch } from "@/utils/dateRange";
 
 type Props = {
   topRoutes: TopRoute[];
   totalCount: number;
+  prevStats?: TravelStats;
   currentFrom?: string;
   currentTo?: string;
 };
 
 const routeColors = [ACCENT4, "#a347ff", "#8d47ff", "#7647ff", "#6047ff"];
 
-const FrequentRoutes = ({ topRoutes, totalCount, currentFrom, currentTo }: Props) => {
+const FrequentRoutes = ({ topRoutes, totalCount, prevStats, currentFrom, currentTo }: Props) => {
   const t = useTranslations("Dashboard");
 
   const maxRouteCount = useMemo(() => {
     return Math.max(...topRoutes.map(r => r.count), 1);
   }, [topRoutes]);
 
-  const topCount = topRoutes.reduce((sum, { count }) => sum + count, 0);
+  const weight = calculateTopRoutesWeight(topRoutes, totalCount);
+  const prevWeight = prevStats ? calculateTopRoutesWeight(prevStats.topRoutes ?? [], prevStats.count) : null;
 
   const renderName = ({ route, locationIds }: TopRoute) => {
     if (!locationIds || !currentFrom || !currentTo) return <span className="text-[#f0f0f8]">{route}</span>;
@@ -47,9 +50,10 @@ const FrequentRoutes = ({ topRoutes, totalCount, currentFrom, currentTo }: Props
       <div className="flex justify-between items-center gap-4 mb-8">
         <div className="flex flex-col gap-1">
           <span className="text-[0.65rem] font-['Space_Mono'] uppercase tracking-[3px] text-[#fff]">{t("mostFrequentRoutes")}</span>
-          {totalCount > 0 && (
-            <span className="font-['Space_Mono'] text-[0.65rem] text-[#8a8a9e]">
-              {t("topRoutesWeight", { weight: getFixedPercentage(100 * topCount / totalCount) })}
+          {weight !== null && (
+            <span className="font-['Space_Mono'] text-xs text-[#c4c4d4]">
+              {t("topRoutesWeight", { weight: getFixedPercentage(weight) })}
+              {prevWeight !== null && ` · ${t("topRoutesWeightDiff", comparePercentages(weight, prevWeight))}`}
             </span>
           )}
         </div>

@@ -4,9 +4,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import FrequentRoutes from "@/components/dashboard/FrequentRoutes";
+import { EMPTY_TRAVEL_STATS } from "@/constants";
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string, values?: { weight: string }) => (values ? `${key} ${values.weight}` : key),
+  useTranslations: () => (key: string, values?: Record<string, string | number>) => [key, ...Object.values(values ?? {})].join(" "),
 }));
 vi.mock("@/i18n/routing", () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
@@ -34,6 +35,19 @@ describe("FrequentRoutes", () => {
   it("shows the share of all travels that the listed routes add up to", () => {
     const topRoutes = [{ route: "A ↔ B", count: 20 }, { route: "A ↔ C", count: 7 }];
     render(<FrequentRoutes topRoutes={topRoutes} totalCount={100} {...range} />);
+
+    expect(screen.getByText("topRoutesWeight 27%")).toBeTruthy();
+  });
+
+  it("compares the share with the one of the previous year, in percentage points", () => {
+    const prevStats = { ...EMPTY_TRAVEL_STATS, count: 10, topRoutes: [{ route: "A ↔ D", count: 4 }] };
+    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 27 }]} totalCount={100} prevStats={prevStats} {...range} />);
+
+    expect(screen.getByText("topRoutesWeight 27% · topRoutesWeightDiff 13 less")).toBeTruthy();
+  });
+
+  it("does not compare with a previous year without travels", () => {
+    render(<FrequentRoutes topRoutes={[{ route: "A ↔ B", count: 27 }]} totalCount={100} prevStats={EMPTY_TRAVEL_STATS} {...range} />);
 
     expect(screen.getByText("topRoutesWeight 27%")).toBeTruthy();
   });

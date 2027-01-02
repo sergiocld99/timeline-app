@@ -65,7 +65,7 @@ const TopPlacesByMonths = ({ monthlyStats, placesVisited, home, totalDistance }:
       <div className="flex justify-between items-center gap-4 mb-8">
         <div className="flex flex-col gap-1">
           <span className="text-[0.65rem] font-['Space_Mono'] uppercase tracking-[3px] text-[#fff]">{t("topPlacesByMonths")}</span>
-          {subtitle && <span className="font-['Space_Mono'] text-[0.65rem] text-[#8a8a9e]">{subtitle}</span>}
+          {subtitle && <span className="font-['Space_Mono'] text-xs text-[#c4c4d4]">{subtitle}</span>}
         </div>
         <span className="text-2xl font-extrabold whitespace-nowrap text-[#47ff88]">{t("top7")}</span>
       </div>
